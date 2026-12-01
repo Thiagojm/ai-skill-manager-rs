@@ -1,5 +1,9 @@
 # Work status
 
+## Release 0.3.0 — December 1, 2026
+
+- The user authorized deleting the review branch/worktree and releasing 0.3.0 (version bump, commit/push to `main`, Packages workflow and GitHub release). See the [release notes](releases/v0.3.0.md); verification results are recorded there once published.
+
 ## UX refinement specification and plan — November 20, 2026
 
 - The user requested a review of functionality, aesthetics and ease of use, then a specification and, after its authorization, a plan. The user approved the [UX refinement design](specs/2026-11-20-ux-refinement-design.md) on November 20, 2026 with all four scopes, Tailwind retained and the source Open folder command included, and authorized committing and writing the plan.

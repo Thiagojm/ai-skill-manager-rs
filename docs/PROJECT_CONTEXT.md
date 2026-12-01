@@ -1,5 +1,7 @@
 # Project context
 
+Release 0.3.0, December 1, 2026: after user-reported native acceptance of UX Phases 2–4 and the merge of PR #1, the user authorized version bump, commit/push and release 0.3.0. It adds the read-only cross-harness overview and the UX refinements. See [release notes](releases/v0.3.0.md).
+
 Release 0.2.0, October 3, 2026: the user accepted Phase 3 and authorized version bump, commit/push and a new release. Version 0.2.0 is published after the user explicitly authorized versioning, commit/push and release. CI run 37138956373 passed on Windows 2022 and Ubuntu 22.04. Packages run 37152732602 passed both NSIS and amd64 deb generation plus Debian inspection at source commit `8b484638cd761892f07b6a964afe10f4086adc75`. Downloaded workflow artifacts matched their checksums, as did all GitHub release downloads. Final Windows SHA-256: `3e9d6b2cf8b2e7513557fadac4f4dd61acc921d51847fa56ef6a32d168428c68`; Ubuntu SHA-256: `83b636ebcc8c22e7c8254408ee8780bac8259424cfe2961216f17a0c389ebe50`. GitHub normalizes spaces in uploaded filenames to periods; the published `SHA256SUMS.txt` uses those downloadable filenames and was re-downloaded and verified. The release is public at https://github.com/Thiagojm/ai-skill-manager-rs/releases/tag/v0.2.0 (published October 3, 2026). The user reported native testing of Phase 3 in the development app; installation and use of these exact 0.2.0 package downloads have not been separately reported.
  See [release notes](releases/v0.2.0.md).
 

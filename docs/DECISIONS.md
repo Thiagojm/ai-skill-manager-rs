@@ -2,7 +2,7 @@
 
 ## UX refinement direction — November 20, 2026
 
-The user approved the [UX refinement design](specs/2026-11-20-ux-refinement-design.md) with all four scopes. Tailwind stays installed per the accepted stack decision even though no utility classes are currently used. A narrow `open_source_folder` command mirrors `open_harness_folder` without frontend-supplied paths. The cross-harness overview is read-only: it never records a scan baseline, issues a revision or invalidates held scans/plans, and never authorizes operations. The [implementation plan](plans/2026-11-20-ux-refinement-plan.md) keeps separate phase gates.
+The user approved the [UX refinement design](specs/2026-11-20-ux-refinement-design.md) with all four scopes. Tailwind stays installed per the accepted stack decision even though no utility classes are currently used. A narrow `open_source_folder` command mirrors `open_harness_folder` without frontend-supplied paths. The cross-harness overview is read-only: it never records a scan baseline, issues a revision or invalidates held scans/plans, and never authorizes operations. The [implementation plan](plans/2026-11-20-ux-refinement-plan.md) keeps separate phase gates. On December 1, 2026, the user authorized releasing the accepted UX refinement as version 0.3.0.
 
 ## Usability extension direction — October 3, 2026
 
