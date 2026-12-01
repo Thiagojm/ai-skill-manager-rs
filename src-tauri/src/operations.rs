@@ -930,6 +930,41 @@ mod tests {
     }
 
     #[test]
+    fn overview_keeps_revisions_and_tokens_valid_and_shares_the_operation_guard() {
+        let _guard = test_lock();
+        let temp = tempfile::tempdir().unwrap();
+        let source = temp.path().join("source");
+        let destination = temp.path().join("destination");
+        skill(&source, "X", b"x");
+        let settings = Settings {
+            source: Some(source),
+            destinations: [("codex".into(), destination.clone())].into(),
+            ..Settings::default()
+        };
+        let harnesses = vec!["codex".to_string()];
+        let scan = manager::scan(&settings, "codex").unwrap();
+        record_scan(&scan, begin_scan());
+        manager::scan_overview(&settings, &harnesses, &|_| {}).unwrap();
+        let prepared = prepare_operation(
+            &settings,
+            "codex".into(),
+            &scan.revision,
+            OperationAction::Install,
+            &["X".into()],
+        )
+        .unwrap();
+        manager::scan_overview(&settings, &harnesses, &|_| {}).unwrap();
+        execute_operation(&prepared.token, &settings, false, |_| Ok(()), |_| {}).unwrap();
+        assert!(destination.join("X").is_dir());
+
+        // The overview command holds this guard for its whole read.
+        let held = acquire().unwrap();
+        assert!(acquire().is_err());
+        drop(held);
+        assert!(acquire().is_ok());
+    }
+
+    #[test]
     fn confirmation_metadata_warnings_are_unique_for_update_and_uninstall() {
         let _guard = test_lock();
         let temp = tempfile::tempdir().unwrap();
@@ -1123,6 +1158,53 @@ mod tests {
             &settings_now,
             "codex".to_string(),
             &revision,
+            OperationAction::Install,
+            &["Same".into()],
+        )
+        .unwrap_err();
+        assert!(error.contains("changed or overlaps after this scan"));
+    }
+
+    #[test]
+    fn retargeted_source_alias_during_scan_keeps_the_inventoried_baseline() {
+        let _test_guard = test_lock();
+        let temp = tempfile::tempdir().unwrap();
+        let first = temp.path().join("first");
+        let second = temp.path().join("second");
+        let alias = temp.path().join("source-alias");
+        let destination = temp.path().join("destination");
+        skill(&first, "Same", b"identical bytes");
+        skill(&second, "Same", b"identical bytes");
+        source_alias(&first, &alias);
+        let settings_now = Settings {
+            source: Some(alias.clone()),
+            destinations: [("codex".to_string(), destination)].into_iter().collect(),
+            ..Settings::default()
+        };
+
+        let response = manager::scan_cached_progress(
+            &settings_now,
+            "codex",
+            &mut manager::SourceCache::default(),
+            false,
+            &|event| {
+                if event.stage == "source" && event.completed == 1 {
+                    remove_source_alias(&alias);
+                    source_alias(&second, &alias);
+                }
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            response.resolved_source_path,
+            Some(first.canonicalize().unwrap())
+        );
+        record_scan(&response, begin_scan());
+
+        let error = prepare_operation(
+            &settings_now,
+            "codex".to_string(),
+            &response.revision,
             OperationAction::Install,
             &["Same".into()],
         )
