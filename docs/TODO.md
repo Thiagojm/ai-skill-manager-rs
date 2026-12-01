@@ -2,7 +2,7 @@
 
 ## Release 0.3.0 — December 1, 2026
 
-- The user authorized deleting the review branch/worktree and releasing 0.3.0 (version bump, commit/push to `main`, Packages workflow and GitHub release). See the [release notes](releases/v0.3.0.md); verification results are recorded there once published.
+- The user authorized deleting the review branch/worktree and releasing 0.3.0 (version bump, commit/push to `main`, Packages workflow and GitHub release). See the [release notes](releases/v0.3.0.md); published and verified (CI 46698130624, Packages 46698146604, source `0f4816d`, public downloads matched SHA-256). Exact-package native installation has not been reported. The local review branch and worktree are removed.
 
 ## UX refinement specification and plan — November 20, 2026
 
