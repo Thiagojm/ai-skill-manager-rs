@@ -114,6 +114,12 @@ footer { flex-shrink: 0; display: flex; justify-content: space-between; padding:
 .notice-error { border: 1px solid color-mix(in srgb, var(--red) 32%, transparent); background: color-mix(in srgb, var(--red) 9%, var(--panel)); color: var(--red); }
 .notice-error .notice-icon { color: var(--panel); background: var(--red); }
 .notice-error small { display: block; margin-top: 4px; overflow-wrap: anywhere; }
+.notice-update { flex-shrink: 0; align-items: center; justify-content: space-between; border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent); background: color-mix(in srgb, var(--accent) 7%, var(--panel)); }
+.update-notes { max-height: 220px; overflow: auto; margin: 14px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 13px; line-height: 1.5; }
+.update-automatic { display: flex; gap: 9px; align-items: center; margin-top: 16px; font-size: 13px; }
+.update-automatic input { margin: 0; accent-color: var(--accent-strong); }
+.footer-button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.footer-button:hover:not(:disabled) { color: var(--accent); }
 .notice-info { color: var(--amber); border: 1px solid color-mix(in srgb, var(--amber) 25%, transparent); background: color-mix(in srgb, var(--amber) 7%, var(--panel)); }
 .notice-info .notice-icon { border: 1px solid currentColor; }
 .scan-notices { display: grid; gap: 8px; margin-top: 6px; }

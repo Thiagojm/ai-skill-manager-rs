@@ -32,6 +32,10 @@ Managing skills across multiple AI tools usually means manual folder copying, gu
 - 📂 **Folder Selection**: Native folder pickers or **Enter path…** with validated absolute paths. Custom harness folder paths can also be typed directly.
 - 🐧 **Linux File Permissions**: Ordinary file permission bits participate in comparison; copying preserves executable scripts. Directory permissions follow creation/umask; ownership, ACLs, and extended attributes are not managed.
 
+### Application updates
+
+Releases after 0.3.0 will be able to update themselves. The app asks GitHub for the latest release when it starts, and installs nothing until you confirm. Turn the startup check off under **Check for updates** in the footer. The check sends no skills, paths or settings.
+
 ---
 
 ## 🤖 Supported AI Agents

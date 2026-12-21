@@ -45,6 +45,7 @@ pub struct Settings {
     pub destinations: BTreeMap<Harness, PathBuf>,
     pub custom_harnesses: BTreeMap<Harness, String>,
     pub theme: Theme,
+    pub check_updates: bool,
 }
 
 impl Default for Settings {
@@ -54,6 +55,7 @@ impl Default for Settings {
             destinations: BTreeMap::new(),
             custom_harnesses: BTreeMap::new(),
             theme: Theme::Dark,
+            check_updates: true,
         }
     }
 }
@@ -439,6 +441,7 @@ mod tests {
         })
         .unwrap();
         old.as_object_mut().unwrap().remove("custom_harnesses");
+        old.as_object_mut().unwrap().remove("check_updates");
         let original = serde_json::to_vec(&old).unwrap();
         fs::write(&file, &original).unwrap();
         let (settings, error) = load_file(&file);
@@ -448,6 +451,7 @@ mod tests {
         assert_eq!(settings.destinations["codex"], override_path);
         assert_eq!(settings.source, Some(source));
         assert_eq!(settings.theme, Theme::Light);
+        assert!(settings.check_updates);
         assert_eq!(fs::read(&file).unwrap(), original);
     }
 

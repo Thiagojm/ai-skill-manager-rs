@@ -17,6 +17,7 @@ export interface Settings {
   destinations: Record<Harness, string>
   custom_harnesses: Record<Harness, string>
   theme: Theme
+  check_updates: boolean
 }
 
 export interface SettingsResponse {
@@ -114,6 +115,20 @@ export interface OperationEvent {
   message: string | null
 }
 
+export interface UpdateInfo {
+  version: string
+  currentVersion: string
+  notes: string | null
+}
+
+export type UpdateProgress = { stage: 'downloading'; percent: number | null } | { stage: 'installing' }
+
+export const checkForUpdate = () => invoke<UpdateInfo | null>('check_for_update')
+export const installUpdate = (version: string, onProgress: (event: UpdateProgress) => void) => {
+  const channel = new Channel<UpdateProgress>()
+  channel.onmessage = onProgress
+  return invoke<void>('install_update', { version, onProgress: channel })
+}
 export const loadSettings = () => invoke<SettingsResponse>('load_settings')
 export const saveSettings = (settings: Settings) => invoke<void>('save_settings', { settings })
 export const openHarnessFolder = (harness: Harness) => invoke<void>('open_harness_folder', { harness })

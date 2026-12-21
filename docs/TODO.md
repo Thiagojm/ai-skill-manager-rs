@@ -1,9 +1,13 @@
 # Work status
 
-## Requested next: automatic updates from GitHub releases
+## Application updates — December 21, 2026
 
-- On December 21, 2026, the user asked to record this feature: let the app update itself from the project's GitHub releases. Not started; it needs a design and authorization first.
-- To decide: automatic install or notify-and-confirm; the official Tauri updater plugin or a custom check; update signing and where its private key is kept; Windows installer and Ubuntu `.deb` behavior; and how opt-out and the new network access are disclosed, since the app currently states that files stay on the device.
+- The user chose confirmation before installing, delegated the signing and platform choices, and authorized implementation, commit and push. See the [design](specs/2026-12-21-app-updates-design.md). Implemented, but inactive until a signing key exists.
+- Evidence on Windows: frontend check/build, Rust fmt/clippy/build and 62 tests passed; the release script accepted valid packages and refused altered or mislabelled ones; mocked browser checks passed at 1180x780 and 920x620; the debug app started natively. The Linux-only installation code has not been compiled or tested yet: that needs Ubuntu CI.
+- Remaining, each needing the user:
+  - [ ] Create the key pair and the two repository secrets, then put the public key in `src-tauri/tauri.conf.json`.
+  - [ ] Authorize a version bump, a Packages run and a release that contains the updater.
+  - [ ] Accept a real update between two signed releases on Windows and Ubuntu.
 
 ## Non-skill folders and Grok Build — December 21, 2026
 

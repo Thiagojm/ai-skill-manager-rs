@@ -15,6 +15,8 @@ jobs:
     name: Package (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
+    outputs:
+      updater: ${{ steps.updater.outputs.configured }}
     strategy:
       fail-fast: false
       matrix:
@@ -114,6 +116,29 @@ jobs:
           JS
           dpkg-deb -I "$package"
           dpkg-deb -c "$package"
+      - name: Read updater key state
+        id: updater
+        run: |
+          configured=$(node -p "Boolean(JSON.parse(require('fs').readFileSync('src-tauri/tauri.conf.json')).plugins.updater.pubkey.trim())")
+          echo "configured=$configured" >> "$GITHUB_OUTPUT"
+      - name: Sign package for the updater
+        if: steps.updater.outputs.configured == 'true'
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          BUNDLE_TARGET: ${{ matrix.target }}
+        run: |
+          test -n "$TAURI_SIGNING_PRIVATE_KEY"
+          shopt -s nullglob
+          if [[ "$BUNDLE_TARGET" == deb ]]; then
+            packages=(src-tauri/target/release/bundle/deb/*.deb)
+          else
+            packages=(src-tauri/target/release/bundle/nsis/*-setup.exe)
+          fi
+          test "${#packages[@]}" -eq 1
+          version=$(node -p "JSON.parse(require('fs').readFileSync('package.json')).version")
+          npm run tauri signer sign -- --app-version "$version" "${packages[0]}" > /dev/null
+          test -s "${packages[0]}.sig"
       - name: Collect package and checksums
         env:
           SOURCE_COMMIT: ${{ github.sha }}
@@ -128,6 +153,7 @@ jobs:
           test "${#packages[@]}" -eq 1
           mkdir -p package-artifact
           cp "${packages[0]}" package-artifact/
+          if [[ -f "${packages[0]}.sig" ]]; then cp "${packages[0]}.sig" package-artifact/; fi
           package_name=$(basename "${packages[0]}")
           printf '%s\n' "$SOURCE_COMMIT" > package-artifact/SOURCE_COMMIT.txt
           cd package-artifact
@@ -137,5 +163,29 @@ jobs:
         with:
           name: ${{ matrix.artifact }}
           path: package-artifact/
+          if-no-files-found: error
+          retention-days: 14
+  release:
+    name: Release files
+    needs: check
+    if: needs.check.outputs.updater == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          path: packages
+      - run: node scripts/prepare-release.mjs packages release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: release/
           if-no-files-found: error
           retention-days: 14

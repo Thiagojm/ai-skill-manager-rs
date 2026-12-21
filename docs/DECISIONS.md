@@ -1,5 +1,9 @@
 # Durable decisions
 
+## Application updates — December 21, 2026
+
+The user chose confirmation before installing and delegated the rest. Use the official updater plugin behind narrow Rust commands, with mandatory signatures that also bind the version. The user alone holds the private key. Windows runs the NSIS installer; Ubuntu installs the verified deb through `pkexec` instead of the plugin's path, which can ask for the password itself. The startup check is on by default and can be turned off. See the [design](specs/2026-12-21-app-updates-design.md).
+
 ## UX refinement direction — November 20, 2026
 
 The user approved the [UX refinement design](specs/2026-11-20-ux-refinement-design.md) with all four scopes. Tailwind stays installed per the accepted stack decision even though no utility classes are currently used. A narrow `open_source_folder` command mirrors `open_harness_folder` without frontend-supplied paths. The cross-harness overview is read-only: it never records a scan baseline, issues a revision or invalidates held scans/plans, and never authorizes operations. The [implementation plan](plans/2026-11-20-ux-refinement-plan.md) keeps separate phase gates. On December 1, 2026, the user authorized releasing the accepted UX refinement as version 0.3.0.

@@ -13,6 +13,7 @@
   import ManageHarnessDialog from './components/ManageHarnessDialog.svelte'
   import OperationDialog from './components/OperationDialog.svelte'
   import OverviewMatrix from './components/OverviewMatrix.svelte'
+  import UpdateDialog from './components/UpdateDialog.svelte'
   import {
     loadSettings,
     saveSettings,
@@ -22,6 +23,8 @@
     scanOverview,
     prepareOperation,
     executeOperation,
+    checkForUpdate,
+    installUpdate,
     type OperationAction,
     type Harness,
     type HarnessDescriptor,
@@ -32,10 +35,18 @@
     type ScanProgress,
     type Settings,
     type SkillRow,
+    type UpdateInfo,
+    type UpdateProgress,
   } from './api'
 
   let harnesses: HarnessDescriptor[] = []
-  let settings: Settings = { source: null, destinations: {}, custom_harnesses: {}, theme: 'dark' }
+  let update: UpdateInfo | null = null
+  let updateDialog: HTMLDialogElement
+  let updateChecking = false
+  let updateInstalling = false
+  let updateProgress: UpdateProgress | null = null
+  let updateError = ''
+  let settings: Settings = { source: null, destinations: {}, custom_harnesses: {}, theme: 'dark', check_updates: true }
   let settingsFile = ''
   let settingsError = ''
   let loadError = ''
@@ -172,7 +183,7 @@
     }
     return counts
   }
-  $: controlsDisabled = loading || choosing || saving || operationPreparing || operationRunning || overviewRunning
+  $: controlsDisabled = loading || choosing || saving || operationPreparing || operationRunning || overviewRunning || updateInstalling
 
   function markOverviewOutdated() { if (overview) overviewOutdated = true }
 
@@ -232,7 +243,58 @@
     } catch (error) {
       loadError = String(error)
     }
+    if (settings.check_updates && !settingsError) {
+      try {
+        update = await checkForUpdate()
+      } catch {
+        // Automatic checks stay quiet; "Check for updates" reports the reason.
+      }
+    }
   })
+
+  async function openUpdates(check: boolean) {
+    updateError = ''
+    updateProgress = null
+    updateDialog.showModal()
+    if (!check || updateChecking) return
+    updateChecking = true
+    try {
+      update = await checkForUpdate()
+    } catch (error) {
+      updateError = String(error)
+    } finally {
+      updateChecking = false
+    }
+  }
+
+  async function runUpdate() {
+    if (!update || updateInstalling) return
+    updateInstalling = true
+    updateError = ''
+    updateProgress = null
+    try {
+      await installUpdate(update.version, (event) => { updateProgress = event })
+    } catch (error) {
+      updateError = String(error)
+    } finally {
+      updateInstalling = false
+    }
+  }
+
+  async function setAutomaticUpdates(enabled: boolean) {
+    if (controlsDisabled) return
+    saving = true
+    updateError = ''
+    const next: Settings = { ...settings, check_updates: enabled }
+    try {
+      await saveSettings(next)
+      settings = next
+    } catch (error) {
+      updateError = String(error)
+    } finally {
+      saving = false
+    }
+  }
 
   async function refresh(reuseSource = false, reloadRegistry = false) {
     if (loading || operationRunning || operationPreparing || overviewRunning) return
@@ -616,6 +678,9 @@
     <SourceToolbar source={settings.source} disabled={controlsDisabled} onCopy={() => copyPath(settings.source, 'Source path')} onChoose={chooseSource} onEnterPath={() => enterPath('source')} onOpen={openSource} />
 
     <NoticeRegion {settingsError} {settingsFile} {stale} {loadError} />
+    {#if update}
+      <div class="notice notice-update" role="status"><span>Version {update.version} is available.</span><button class="button button-secondary" type="button" onclick={() => openUpdates(false)} disabled={controlsDisabled}>Review update</button></div>
+    {/if}
     <p class="copy-status" role="status">{copyStatus}</p>
     {#if loading || overviewRunning}
       <div class="scan-progress" role="status" aria-live="polite">
@@ -646,11 +711,12 @@
       </div>
       {/if}
     </section>
-    <footer><span>Local skill folder manager</span><span>Files and scripts stay on this device</span></footer>
+    <footer><span>Files and scripts stay on this device</span><button class="footer-button" type="button" onclick={() => openUpdates(true)} disabled={controlsDisabled}>Check for updates</button></footer>
   </main>
 
   <PathDialog bind:dialog={pathDialog} kind={pathKind} bind:value={pathValue} bind:error={dialogError} {saving} disabled={controlsDisabled} onSave={savePath} />
   <AddHarnessDialog bind:dialog={addDialog} bind:name={addName} bind:destination={addDestination} bind:error={dialogError} busy={saving || choosing} disabled={controlsDisabled} onChooseFolder={chooseCustomFolder} onAdd={addHarness} />
   <ManageHarnessDialog bind:dialog={manageDialog} label={activeDescriptor?.label} bind:name={renameValue} bind:confirmRemoving bind:error={dialogError} {saving} disabled={controlsDisabled} onRename={renameHarness} onRemove={removeHarness} />
   <OperationDialog bind:dialog={installDialog} bind:prepared={preparedInstall} bind:acknowledgeLinks events={operationEvents} latestProgress={latestOperationProgress} started={operationStarted} running={operationRunning} error={operationError} onRun={runOperation} onClose={closeInstallDialog} />
+  <UpdateDialog bind:dialog={updateDialog} {update} checking={updateChecking} installing={updateInstalling} progress={updateProgress} error={updateError} automatic={settings.check_updates} disabled={controlsDisabled} onInstall={runUpdate} onAutomatic={setAutomaticUpdates} />
 </div>
