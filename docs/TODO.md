@@ -1,5 +1,23 @@
 # Work status
 
+## Requested next: automatic updates from GitHub releases
+
+- On December 21, 2026, the user asked to record this feature: let the app update itself from the project's GitHub releases. Not started; it needs a design and authorization first.
+- To decide: automatic install or notify-and-confirm; the official Tauri updater plugin or a custom check; update signing and where its private key is kept; Windows installer and Ubuntu `.deb` behavior; and how opt-out and the new network access are disclosed, since the app currently states that files stay on the device.
+
+## Non-skill folders and Grok Build — December 21, 2026
+
+- The user asked to remove non-skill folders shown as Invalid source and to update the app for Cursor's rename to Grok Build. Implemented; commit and push authorized December 21, 2026; see [decisions](DECISIONS.md).
+- Evidence: frontend check/build, Rust fmt/clippy and 57 tests passed on Windows. The user ran the previous quick-fix build natively (screenshot supplied); the new harness and folder filtering still need native validation.
+
+## Quick fixes after review — December 21, 2026
+
+- The user requested a review of design, functionality and performance, then authorized a quick-fix batch. Implemented; commit and push authorized December 21, 2026:
+  - Claude Code defaults follow a non-empty `CLAUDE_CONFIG_DIR`, falling back to `~/.claude`. Saved destinations still take precedence, including a previously saved default path.
+  - Disabled buttons use the default cursor, the action hint is shortened to fit (full text stays in the title and for screen readers), and the "Complete folder trees match" icon stays on the text line.
+- Evidence: frontend check/build, Rust fmt/clippy/debug build and 57 tests passed on Windows; mocked browser check at 920×620 and 1180×780. No native evidence.
+- Vite updated from 8.3.2 to 8.4.5 in the lockfile, clearing the critical development-server advisory (`npm audit`: 0 vulnerabilities). npm 12 refused the update under its default `allow-remote=none`, so the user authorized `npm update vite --allow-remote=all` for that command only; no npm setting changed. All lockfile entries still resolve to the npm registry with integrity hashes, and `npm ci` passes under the default policy.
+
 ## Release 0.3.0 — December 1, 2026
 
 - The user authorized deleting the review branch/worktree and releasing 0.3.0 (version bump, commit/push to `main`, Packages workflow and GitHub release). See the [release notes](releases/v0.3.0.md); published and verified (CI 46698130624, Packages 46698146604, source `0f4816d`, public downloads matched SHA-256). Exact-package native installation has not been reported. The local review branch and worktree are removed.

@@ -56,7 +56,7 @@
   <div class="list-toolbar">
     <h2 class="sr-only">Skills</h2>
     <div class="operation-actions">
-      <span class="action-hint" role="status" title={selectedCount ? undefined : 'Select skills to install, update or uninstall.'}>{selectedCount ? '' : 'Select skills to install, update or uninstall.'}</span>
+      <span class="action-hint" role="status" title={selectedCount ? undefined : 'Select skills to install, update or uninstall.'}>{#if !selectedCount}Select skills<span class="sr-only">{' to install, update or uninstall.'}</span>{/if}</span>
       <button class="button {installSelectedCount ? 'button-primary' : 'button-secondary'} install-button" type="button" onclick={() => onPrepare('install')} disabled={!installSelectedCount || stale || loading || controlsDisabled} aria-label="Review selected skills for installation">Install{installSelectedCount ? ` (${installSelectedCount})` : ''}</button>
       <button class="button button-secondary install-button" type="button" onclick={() => onPrepare('update')} disabled={!updateSelectedCount || stale || loading || controlsDisabled} aria-label="Review selected skills for update">Update{updateSelectedCount ? ` (${updateSelectedCount})` : ''}</button>
       <button class="button button-quiet install-button" type="button" onclick={() => onPrepare('uninstall')} disabled={!uninstallSelectedCount || stale || loading || controlsDisabled} aria-label="Review selected skills for uninstallation">Uninstall{uninstallSelectedCount ? ` (${uninstallSelectedCount})` : ''}</button>
