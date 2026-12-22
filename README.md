@@ -34,7 +34,7 @@ Managing skills across multiple AI tools usually means manual folder copying, gu
 
 ### Application updates
 
-Releases after 0.3.0 will be able to update themselves. The app asks GitHub for the latest release when it starts, and installs nothing until you confirm. Turn the startup check off under **Check for updates** in the footer. The check sends no skills, paths or settings.
+Version 0.4.0 and later can update themselves; install 0.4.0 by hand if you have an older version. The app asks GitHub for the latest release when it starts, and installs nothing until you confirm. Turn the startup check off under **Check for updates** in the footer. The check sends no skills, paths or settings.
 
 ---
 
@@ -89,7 +89,7 @@ Run inside the download directory:
 
 ```bash
 sha256sum --ignore-missing -c SHA256SUMS.txt
-sudo apt install './AI.Skill.Manager_0.3.0_amd64.deb'
+sudo apt install './AI.Skill.Manager_0.4.0_amd64.deb'
 ```
 
 Launch **AI Skill Manager** from your application menu. APT installs the declared runtime dependencies, including `xdg-utils`. The release includes both the Windows installer and Ubuntu package.

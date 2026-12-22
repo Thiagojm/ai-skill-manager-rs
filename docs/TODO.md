@@ -3,9 +3,10 @@
 ## Application updates — December 21, 2026
 
 - The user chose confirmation before installing, delegated the signing and platform choices, and authorized implementation, commit and push. See the [design](specs/2026-12-21-app-updates-design.md). Implemented. The user created the signing key and repository secrets, and authorized embedding the public key and opening the pull request.
-- Evidence on Windows: frontend check/build, Rust fmt/clippy/build and 62 tests passed; the release script accepted valid packages and refused altered or mislabelled ones; mocked browser checks passed at 1180x780 and 920x620; the debug app started natively. The Linux-only installation code has not been compiled or tested yet: that needs Ubuntu CI.
+- Evidence on Windows: frontend check/build, Rust fmt/clippy/build and 62 tests passed; the release script accepted valid packages and refused altered or mislabelled ones; mocked browser checks passed at 1180x780 and 920x620; the debug app started natively. Pull request CI run 50935539974 passed on Windows 2022 and Ubuntu 22.04, including the Linux-only installation code; the password dialog and a real installation remain untested.
 - Remaining, each needing the user:
-  - [ ] Authorize a version bump, a Packages run and a release that contains the updater.
+  - [x] Prepare version 0.4.0 (authorized December 21, 2026): version bump and [release notes](releases/v0.4.0.md).
+  - [ ] Merge the pull request, then authorize the Packages run on `main` and the 0.4.0 release.
   - [ ] Accept a real update between two signed releases on Windows and Ubuntu.
 
 ## Non-skill folders and Grok Build — December 21, 2026
