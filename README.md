@@ -20,7 +20,7 @@ Managing skills across multiple AI tools usually means manual folder copying, gu
 
 ## ✨ Features
 
-- 🎯 **Multi-Agent Central Hub**: Dedicated destinations for **OpenAI Codex**, **Anthropic Claude Code**, **Google Antigravity IDE**, **OpenCode**, and **Grok**, each with independent destination folder configuration.
+- 🎯 **Multi-Agent Central Hub**: Dedicated destinations for **OpenAI Codex**, **Anthropic Claude Code**, **Google Antigravity IDE**, **OpenCode**, **Grok Build** (formerly Cursor), and **Grok Build CLI**, each with independent destination folder configuration.
 - 🔍 **Deep Whole-Tree Comparison**: Compares full directory trees — including nested files, helper scripts, configuration assets, empty directories, and hidden resources.
 - 🛡️ **Safe & Non-Destructive Operations**:
   - **Verified Staging**: Prepares and validates replacements before changing the installed folder. If placement fails after recycling, the app reports recovery paths.
@@ -32,6 +32,10 @@ Managing skills across multiple AI tools usually means manual folder copying, gu
 - 📂 **Folder Selection**: Native folder pickers or **Enter path…** with validated absolute paths. Custom harness folder paths can also be typed directly.
 - 🐧 **Linux File Permissions**: Ordinary file permission bits participate in comparison; copying preserves executable scripts. Directory permissions follow creation/umask; ownership, ACLs, and extended attributes are not managed.
 
+### Application updates
+
+Version 0.4.0 and later can update themselves; install 0.4.0 by hand if you have an older version. The app asks GitHub for the latest release when it starts, and installs nothing until you confirm. Turn the startup check off under **Check for updates** in the footer. The check sends no skills, paths or settings.
+
 ---
 
 ## 🤖 Supported AI Agents
@@ -41,15 +45,16 @@ AI Skill Manager automatically resolves standard skill installation paths for po
 | Agent / Harness | Default Managed Location | Custom Override |
 | :--- | :--- | :---: |
 | **OpenAI Codex** | `$CODEX_HOME/skills` *(or `~/.codex/skills`)* | ✅ Yes |
-| **Anthropic Claude Code** | `~/.claude/skills` | ✅ Yes |
+| **Anthropic Claude Code** | `$CLAUDE_CONFIG_DIR/skills` *(or `~/.claude/skills`)* | ✅ Yes |
 | **Google Antigravity IDE** | `~/.gemini/config/skills` | ✅ Yes |
 | **OpenCode** | `~/.config/opencode/skills` *(respects `XDG_CONFIG_HOME`)* | ✅ Yes |
-| **Grok** | `~/.grok/skills` | ✅ Yes |
+| **Grok Build** desktop *(formerly Cursor)* | `~/.cursor/skills` | ✅ Yes |
+| **Grok Build CLI** | `$GROK_HOME/skills` *(or `~/.grok/skills`)* | ✅ Yes |
 
 > [!NOTE]
 > Custom destination paths and chosen themes are automatically saved and restored on subsequent launches.
 
-Grok can also discover shared agent, Claude Code, and Cursor skills. Its configured destination manages only the configured destination. See the [Grok skill locations](https://github.com/xai-org/grok-build/blob/main/crates/codegen/xai-grok-pager/docs/user-guide/08-skills.md#skill-locations).
+Cursor was renamed Grok Build on November 30, 2026, but the desktop app still uses the `.cursor` folder; the CLI uses `.grok`. Both can also discover skills in other tools' folders, such as `~/.agents/skills`; each tab manages only its configured destination. See the [Grok Build skill directories](https://docs.grok.com/build/agents-window/skills). If you previously added Cursor as a custom harness, you can remove that registration without affecting its skills.
 
 Built-in harnesses appear when their configuration folder or a saved destination exists. To manage another tool, select **Add harness**, enter a name, choose its existing skills folder, then click **Add harness**. The registration is saved locally and remains visible if that folder later becomes unavailable. Select a custom harness and use **Choose destination…** to repair its path or **Manage harness** to rename or remove it. Removing a registration only clears its saved name and path; it never deletes the skills folder or its contents.
 
@@ -84,7 +89,7 @@ Run inside the download directory:
 
 ```bash
 sha256sum --ignore-missing -c SHA256SUMS.txt
-sudo apt install './AI.Skill.Manager_0.3.0_amd64.deb'
+sudo apt install './AI.Skill.Manager_0.4.0_amd64.deb'
 ```
 
 Launch **AI Skill Manager** from your application menu. APT installs the declared runtime dependencies, including `xdg-utils`. The release includes both the Windows installer and Ubuntu package.
@@ -129,7 +134,7 @@ Screenshots show an earlier interface in a browser with demonstration data and e
 
 ### 1. Choose your library and destination
 
-Click **Choose folder…** and select the parent folder containing your skills. Each immediate subfolder is treated as one skill and should contain a readable `SKILL.md`:
+Click **Choose folder…** and select the parent folder containing your skills. Each immediate subfolder containing a `SKILL.md` is treated as one skill; folders without that file are ignored:
 
 ```text
 library/

@@ -1,5 +1,27 @@
 # Work status
 
+## Application updates — December 21, 2026
+
+- The user chose confirmation before installing, delegated the signing and platform choices, and authorized implementation, commit and push. See the [design](specs/2026-12-21-app-updates-design.md). Implemented. The user created the signing key and repository secrets, and authorized embedding the public key and opening the pull request.
+- Evidence on Windows: frontend check/build, Rust fmt/clippy/build and 62 tests passed; the release script accepted valid packages and refused altered or mislabelled ones; mocked browser checks passed at 1180x780 and 920x620; the debug app started natively. Pull request CI run 50935539974 passed on Windows 2022 and Ubuntu 22.04, including the Linux-only installation code; the password dialog and a real installation remain untested.
+- Remaining, each needing the user:
+  - [x] Prepare version 0.4.0 (authorized December 21, 2026): version bump and [release notes](releases/v0.4.0.md).
+  - [ ] Merge the pull request, then authorize the Packages run on `main` and the 0.4.0 release.
+  - [ ] Accept a real update between two signed releases on Windows and Ubuntu.
+
+## Non-skill folders and Grok Build — December 21, 2026
+
+- The user asked to remove non-skill folders shown as Invalid source and to update the app for Cursor's rename to Grok Build. Implemented; commit and push authorized December 21, 2026; see [decisions](DECISIONS.md).
+- Evidence: frontend check/build, Rust fmt/clippy and 57 tests passed on Windows. The user ran the previous quick-fix build natively (screenshot supplied); the new harness and folder filtering still need native validation.
+
+## Quick fixes after review — December 21, 2026
+
+- The user requested a review of design, functionality and performance, then authorized a quick-fix batch. Implemented; commit and push authorized December 21, 2026:
+  - Claude Code defaults follow a non-empty `CLAUDE_CONFIG_DIR`, falling back to `~/.claude`. Saved destinations still take precedence, including a previously saved default path.
+  - Disabled buttons use the default cursor, the action hint is shortened to fit (full text stays in the title and for screen readers), and the "Complete folder trees match" icon stays on the text line.
+- Evidence: frontend check/build, Rust fmt/clippy/debug build and 57 tests passed on Windows; mocked browser check at 920×620 and 1180×780. No native evidence.
+- Vite updated from 8.3.2 to 8.4.5 in the lockfile, clearing the critical development-server advisory (`npm audit`: 0 vulnerabilities). npm 12 refused the update under its default `allow-remote=none`, so the user authorized `npm update vite --allow-remote=all` for that command only; no npm setting changed. All lockfile entries still resolve to the npm registry with integrity hashes, and `npm ci` passes under the default policy.
+
 ## Release 0.3.0 — December 1, 2026
 
 - The user authorized deleting the review branch/worktree and releasing 0.3.0 (version bump, commit/push to `main`, Packages workflow and GitHub release). See the [release notes](releases/v0.3.0.md); published and verified (CI 46698130624, Packages 46698146604, source `0f4816d`, public downloads matched SHA-256). Exact-package native installation has not been reported. The local review branch and worktree are removed.

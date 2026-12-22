@@ -16,7 +16,15 @@ use crate::settings::{self, Settings};
 static NEXT_REVISION: AtomicU64 = AtomicU64::new(1);
 
 pub type Harness = String;
-pub const BUILT_INS: [&str; 5] = ["codex", "claude", "antigravity", "open_code", "grok"];
+// "cursor" keeps the pre-rename folder name still used by the Grok Build desktop app.
+pub const BUILT_INS: [&str; 6] = [
+    "codex",
+    "claude",
+    "antigravity",
+    "open_code",
+    "cursor",
+    "grok",
+];
 
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -585,8 +593,11 @@ fn compare_harness(
     if harness == "open_code" {
         warnings.push("OpenCode also reads Claude Code and shared agent skill directories; this tab manages only its configured destination.".into());
     }
+    if harness == "cursor" {
+        warnings.push("The Grok Build desktop app (formerly Cursor) also reads shared agent, Claude Code and Codex skill directories; this tab manages only its configured destination.".into());
+    }
     if harness == "grok" {
-        warnings.push("Grok also reads shared agent skill directories and, by default, Claude Code and Cursor skill directories; this tab manages only its configured destination.".into());
+        warnings.push("Grok Build CLI also reads shared agent skill directories and, by default, Claude Code and Grok Build desktop (.cursor) skill directories; this tab manages only its configured destination.".into());
     }
     Ok(ScanResponse {
         revision: String::new(),
@@ -646,6 +657,14 @@ fn read_folders(parent: &Path, source: bool) -> Result<BTreeMap<String, SkillInf
             metadata.is_file() || metadata.file_type().is_symlink() && !skill_file.is_dir()
         });
         if !source && !skill_is_identifiable {
+            continue;
+        }
+        // Source folders without any SKILL.md entry (docs, tests) are not skills; an entry
+        // that exists but cannot be read stays visible as an invalid source.
+        if source
+            && fs::symlink_metadata(&skill_file)
+                .is_err_and(|error| error.kind() == io::ErrorKind::NotFound)
+        {
             continue;
         }
         let mut skill = SkillInfo {
@@ -1458,8 +1477,12 @@ mod tests {
         assert!(parse_metadata("---\n: bad\n---").is_err());
         let temp = tempfile::tempdir().unwrap();
         fs::create_dir(temp.path().join("NoSkill")).unwrap();
+        fs::create_dir_all(temp.path().join("DirectorySkill").join("SKILL.md")).unwrap();
         let skills = read_source(temp.path()).unwrap();
-        assert!(skills[&identity_key("NoSkill")].metadata_error.is_some());
+        assert!(!skills.contains_key(&identity_key("NoSkill")));
+        assert!(skills[&identity_key("DirectorySkill")]
+            .metadata_error
+            .is_some());
 
         let malformed = temp.path().join("Malformed");
         file(

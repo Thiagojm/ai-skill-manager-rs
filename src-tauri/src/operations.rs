@@ -1460,7 +1460,7 @@ mod tests {
         let temp = tempfile::tempdir().unwrap();
         let source = temp.path().join("source");
         let destination = temp.path().join("destination");
-        fs::create_dir_all(source.join("Broken")).unwrap();
+        file(&source.join("Broken").join("SKILL.md"), &[0xff]);
         let installed = skill(&destination, "Broken", b"installed");
         let settings_now = Settings {
             source: Some(source),

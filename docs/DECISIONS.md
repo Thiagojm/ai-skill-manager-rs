@@ -1,5 +1,9 @@
 # Durable decisions
 
+## Application updates — December 21, 2026
+
+The user chose confirmation before installing and delegated the rest. Use the official updater plugin behind narrow Rust commands, with mandatory signatures that also bind the version. The user alone holds the private key. Windows runs the NSIS installer; Ubuntu installs the verified deb through `pkexec` instead of the plugin's path, which can ask for the password itself. The startup check is on by default and can be turned off. See the [design](specs/2026-12-21-app-updates-design.md).
+
 ## UX refinement direction — November 20, 2026
 
 The user approved the [UX refinement design](specs/2026-11-20-ux-refinement-design.md) with all four scopes. Tailwind stays installed per the accepted stack decision even though no utility classes are currently used. A narrow `open_source_folder` command mirrors `open_harness_folder` without frontend-supplied paths. The cross-harness overview is read-only: it never records a scan baseline, issues a revision or invalidates held scans/plans, and never authorizes operations. The [implementation plan](plans/2026-11-20-ux-refinement-plan.md) keeps separate phase gates. On December 1, 2026, the user authorized releasing the accepted UX refinement as version 0.3.0.
@@ -7,6 +11,12 @@ The user approved the [UX refinement design](specs/2026-11-20-ux-refinement-desi
 ## Usability extension direction — October 3, 2026
 
 The user selected all reviewed improvements, harness sidebar navigation and a top selector for smaller windows, then approved both the conversational design and [written specification](specs/2026-10-03-usability-performance-design.md). Preserve side-by-side list/details at the desktop minimum, disclose hidden selections without silently excluding them from operations, and retain existing whole-folder safety contracts. The [implementation plan](plans/2026-10-03-usability-performance-plan.md) retains separate phase gates; The user subsequently authorized planning commit/push and Phase 1, then accepted Phase 1 and authorized Phase 2 on October 3, 2026. The user subsequently accepted Phase 2 and authorized Phase 3 on October 3, 2026. Phase 3 uses the existing bounded workers and an optional Tauri channel; destination difference labels describe Update replacement. Result summaries count received result events, with preparation skips and command failures separate. On October 3, 2026, the user explicitly authorized the 0.2.0 version bump, commit/push and new release after accepting Phase 3.
+
+## Grok Build harnesses and non-skill folders — December 21, 2026
+
+Cursor was renamed Grok Build on November 30, 2026 without moving its folders. Per the [official skill directories](https://docs.grok.com/build/agents-window/skills), the desktop app reads `~/.cursor/skills` and the CLI reads `~/.grok/skills`. Keep them as two built-ins: new stable ID `cursor`, label Grok Build; existing ID `grok`, relabeled Grok Build CLI and following a non-empty `GROK_HOME`. A custom harness already pointing to `~/.cursor/skills` is kept and shows the existing shared-destination warning; saved settings are never rewritten to merge it. `~/.agents/skills` is read by both apps but is not a built-in destination.
+
+At the user's request, source folders with no `SKILL.md` entry are ignored instead of listed as Invalid source, superseding that part of the original design. A `SKILL.md` that exists but cannot be read is still reported as invalid. An installed skill whose source folder has no `SKILL.md` is shown as Installed only.
 
 ## Grok built-in harness — October 3, 2026
 

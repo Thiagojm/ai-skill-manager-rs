@@ -16,6 +16,7 @@ struct ConfigurationRoots {
     claude: Option<PathBuf>,
     antigravity: Option<PathBuf>,
     open_code: Option<PathBuf>,
+    cursor: Option<PathBuf>,
     grok: Option<PathBuf>,
 }
 
@@ -44,6 +45,7 @@ pub struct Settings {
     pub destinations: BTreeMap<Harness, PathBuf>,
     pub custom_harnesses: BTreeMap<Harness, String>,
     pub theme: Theme,
+    pub check_updates: bool,
 }
 
 impl Default for Settings {
@@ -53,6 +55,7 @@ impl Default for Settings {
             destinations: BTreeMap::new(),
             custom_harnesses: BTreeMap::new(),
             theme: Theme::Dark,
+            check_updates: true,
         }
     }
 }
@@ -86,25 +89,34 @@ fn configuration_roots() -> ConfigurationRoots {
     resolve_configuration_roots(
         home,
         std::env::var_os("CODEX_HOME").map(PathBuf::from),
+        std::env::var_os("CLAUDE_CONFIG_DIR")
+            .filter(|value| !value.is_empty())
+            .map(PathBuf::from),
         std::env::var_os("XDG_CONFIG_HOME").map(PathBuf::from),
+        std::env::var_os("GROK_HOME")
+            .filter(|value| !value.is_empty())
+            .map(PathBuf::from),
     )
 }
 
 fn resolve_configuration_roots(
     home: Option<PathBuf>,
     codex_home: Option<PathBuf>,
+    claude_config_dir: Option<PathBuf>,
     xdg_config_home: Option<PathBuf>,
+    grok_home: Option<PathBuf>,
 ) -> ConfigurationRoots {
     ConfigurationRoots {
         codex: codex_home.or_else(|| home.as_ref().map(|path| path.join(".codex"))),
-        claude: home.as_ref().map(|path| path.join(".claude")),
+        claude: claude_config_dir.or_else(|| home.as_ref().map(|path| path.join(".claude"))),
         antigravity: home
             .as_ref()
             .map(|path| path.join(".gemini").join("config")),
         open_code: xdg_config_home
             .or_else(|| home.as_ref().map(|path| path.join(".config")))
             .map(|path| path.join("opencode")),
-        grok: home.as_ref().map(|path| path.join(".grok")),
+        cursor: home.as_ref().map(|path| path.join(".cursor")),
+        grok: grok_home.or_else(|| home.as_ref().map(|path| path.join(".grok"))),
     }
 }
 
@@ -114,6 +126,7 @@ fn configuration_root<'a>(harness: &str, roots: &'a ConfigurationRoots) -> Optio
         "claude" => roots.claude.as_deref(),
         "antigravity" => roots.antigravity.as_deref(),
         "open_code" => roots.open_code.as_deref(),
+        "cursor" => roots.cursor.as_deref(),
         "grok" => roots.grok.as_deref(),
         _ => None,
     }
@@ -163,7 +176,8 @@ fn builtin_label(id: &str) -> Option<&'static str> {
         "claude" => Some("Claude Code"),
         "antigravity" => Some("Antigravity IDE"),
         "open_code" => Some("OpenCode"),
-        "grok" => Some("Grok"),
+        "cursor" => Some("Grok Build"),
+        "grok" => Some("Grok Build CLI"),
         _ => None,
     }
 }
@@ -427,28 +441,36 @@ mod tests {
         })
         .unwrap();
         old.as_object_mut().unwrap().remove("custom_harnesses");
+        old.as_object_mut().unwrap().remove("check_updates");
         let original = serde_json::to_vec(&old).unwrap();
         fs::write(&file, &original).unwrap();
         let (settings, error) = load_file(&file);
         assert!(error.is_none());
         assert_eq!(settings.custom_harnesses.len(), 0);
-        assert_eq!(settings.destinations.len(), 5);
+        assert_eq!(settings.destinations.len(), 6);
         assert_eq!(settings.destinations["codex"], override_path);
         assert_eq!(settings.source, Some(source));
         assert_eq!(settings.theme, Theme::Light);
+        assert!(settings.check_updates);
         assert_eq!(fs::read(&file).unwrap(), original);
     }
 
     #[test]
     fn defaults_resolve_all_harnesses_without_creating_directories() {
         let home = tempfile::tempdir().unwrap();
-        let roots = resolve_configuration_roots(Some(home.path().to_path_buf()), None, None);
+        let roots =
+            resolve_configuration_roots(Some(home.path().to_path_buf()), None, None, None, None);
         let settings = defaults_with_roots(&roots);
-        assert_eq!(settings.destinations.len(), 5);
+        assert_eq!(settings.destinations.len(), 6);
         assert_eq!(
             settings.destinations["grok"],
             home.path().join(".grok/skills")
         );
+        assert_eq!(
+            settings.destinations["cursor"],
+            home.path().join(".cursor/skills")
+        );
+        assert_eq!(harness_label(&settings, "cursor"), Some("Grok Build"));
         assert_eq!(settings.theme, Theme::Dark);
         assert!(settings
             .destinations
@@ -460,7 +482,7 @@ mod tests {
     #[test]
     fn grok_visibility_follows_configuration_and_destination_override() {
         let home = tempfile::tempdir().unwrap();
-        let roots = resolve_configuration_roots(Some(home.path().into()), None, None);
+        let roots = resolve_configuration_roots(Some(home.path().into()), None, None, None, None);
         let mut settings = defaults_with_roots(&roots);
         let descriptor = |settings: &Settings| {
             harness_descriptors(settings, &roots)
@@ -472,7 +494,7 @@ mod tests {
         fs::create_dir(home.path().join(".grok")).unwrap();
         let grok = descriptor(&settings);
         assert!(grok.visible && grok.built_in);
-        assert_eq!(grok.label, "Grok");
+        assert_eq!(grok.label, "Grok Build CLI");
         assert!(!grok.destination_available);
         assert!(!settings.destinations["grok"].exists());
         fs::remove_dir(home.path().join(".grok")).unwrap();
@@ -488,17 +510,26 @@ mod tests {
     fn configuration_roots_follow_runtime_environment_values() {
         let home = PathBuf::from("home-root");
         let codex_home = PathBuf::from("codex-root");
+        let claude_home = PathBuf::from("claude-root");
         let xdg_home = PathBuf::from("xdg-root");
+        let grok_home = PathBuf::from("grok-root");
         let roots = resolve_configuration_roots(
             Some(home.clone()),
             Some(codex_home.clone()),
+            Some(claude_home.clone()),
             Some(xdg_home.clone()),
+            Some(grok_home.clone()),
         );
         assert_eq!(roots.codex, Some(codex_home));
-        assert_eq!(roots.claude, Some(home.join(".claude")));
+        assert_eq!(roots.claude, Some(claude_home));
         assert_eq!(roots.antigravity, Some(home.join(".gemini").join("config")));
         assert_eq!(roots.open_code, Some(xdg_home.join("opencode")));
-        assert_eq!(roots.grok, Some(home.join(".grok")));
+        assert_eq!(roots.cursor, Some(home.join(".cursor")));
+        assert_eq!(roots.grok, Some(grok_home));
+
+        let fallback = resolve_configuration_roots(Some(home.clone()), None, None, None, None);
+        assert_eq!(fallback.claude, Some(home.join(".claude")));
+        assert_eq!(fallback.grok, Some(home.join(".grok")));
     }
 
     #[test]
@@ -508,7 +539,7 @@ mod tests {
         let override_destination = root.path().join("override");
         fs::create_dir(&codex_config).unwrap();
         fs::create_dir(&override_destination).unwrap();
-        let roots = resolve_configuration_roots(Some(root.path().into()), None, None);
+        let roots = resolve_configuration_roots(Some(root.path().into()), None, None, None, None);
         let mut settings = Settings::default();
         settings
             .destinations
@@ -535,8 +566,10 @@ mod tests {
             destinations: [("codex".into(), override_destination)].into(),
             ..Settings::default()
         };
-        let descriptors =
-            harness_descriptors(&settings, &resolve_configuration_roots(None, None, None));
+        let descriptors = harness_descriptors(
+            &settings,
+            &resolve_configuration_roots(None, None, None, None, None),
+        );
         assert!(descriptors[0].visible);
         assert!(descriptors[0].destination_available);
     }
@@ -557,7 +590,7 @@ mod tests {
             .insert(CUSTOM.into(), "Research".into());
         let descriptors = harness_descriptors(
             &settings,
-            &resolve_configuration_roots(Some(root.path().into()), None, None),
+            &resolve_configuration_roots(Some(root.path().into()), None, None, None, None),
         );
         assert!(descriptors[0].visible);
         assert_eq!(descriptors.last().unwrap().id, CUSTOM);

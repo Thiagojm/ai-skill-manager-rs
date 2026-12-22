@@ -1,6 +1,7 @@
 mod manager;
 mod operations;
 mod settings;
+mod updates;
 
 use std::{
     fs,
@@ -249,7 +250,9 @@ pub fn run() {
         .manage(std::sync::Arc::new(std::sync::Mutex::new(
             manager::SourceCache::default(),
         )))
+        .manage(updates::Announced::default())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             load_settings,
             save_settings,
@@ -258,7 +261,9 @@ pub fn run() {
             scan_skills,
             scan_overview,
             prepare_operation,
-            execute_operation
+            execute_operation,
+            updates::check_for_update,
+            updates::install_update
         ])
         .on_window_event(|_, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
