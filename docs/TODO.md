@@ -2,10 +2,9 @@
 
 ## Application updates — December 21, 2026
 
-- The user chose confirmation before installing, delegated the signing and platform choices, and authorized implementation, commit and push. See the [design](specs/2026-12-21-app-updates-design.md). Implemented, but inactive until a signing key exists.
+- The user chose confirmation before installing, delegated the signing and platform choices, and authorized implementation, commit and push. See the [design](specs/2026-12-21-app-updates-design.md). Implemented. The user created the signing key and repository secrets, and authorized embedding the public key and opening the pull request.
 - Evidence on Windows: frontend check/build, Rust fmt/clippy/build and 62 tests passed; the release script accepted valid packages and refused altered or mislabelled ones; mocked browser checks passed at 1180x780 and 920x620; the debug app started natively. The Linux-only installation code has not been compiled or tested yet: that needs Ubuntu CI.
 - Remaining, each needing the user:
-  - [ ] Create the key pair and the two repository secrets, then put the public key in `src-tauri/tauri.conf.json`.
   - [ ] Authorize a version bump, a Packages run and a release that contains the updater.
   - [ ] Accept a real update between two signed releases on Windows and Ubuntu.
 

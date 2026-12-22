@@ -61,7 +61,7 @@ Post-v1 scan adjustment, October 1, 2026: discovery excludes immediate `.git` en
 - `src-tauri/src/lib.rs`: Tauri command wrappers; scans run on a blocking worker.
 - `src-tauri/src/manager.rs`: discovery, metadata, complete-tree comparison, Windows reparse handling, and disposable tests.
 - `src-tauri/src/operations.rs`: held scan baselines/confirmation tokens, operation guard, staging and verified installation, and disposable operation tests.
-- `src-tauri/src/updates.rs`: release check and confirmed installation; `src-tauri/tests/updates.rs` exercises them against a local server. Inactive while `plugins.updater.pubkey` is empty.
+- `src-tauri/src/updates.rs`: release check and confirmed installation; `src-tauri/tests/updates.rs` exercises them against a local server. Only packaged builds can update themselves.
 - `scripts/prepare-release.mjs`: verifies the signed packages and prepares `latest.json` and the other release files for the Packages workflow.
 - `src-tauri/src/settings.rs`: defaults, settings validation, safe replacement writes, and persistence tests.
 - `src-tauri/tauri.conf.json`: identifier `com.tjm.ai-skill-manager`, local assets, CSP, and window limits.
