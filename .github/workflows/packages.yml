@@ -91,7 +91,7 @@ jobs:
           version=$(node -p "JSON.parse(require('fs').readFileSync('package.json')).version")
           test "$(dpkg-deb -f "$package" Version)" = "$version"
           dependencies=$(dpkg-deb -f "$package" Depends)
-          for dependency in xdg-utils libgtk-3-0 libwebkit2gtk-4.1-0; do
+          for dependency in xdg-utils xdg-desktop-portal libgtk-3-0 libwebkit2gtk-4.1-0; do
             echo "$dependencies" | grep -Eq "(^|, )${dependency}( |,|$)"
           done
           unpacked=$(mktemp -d)
