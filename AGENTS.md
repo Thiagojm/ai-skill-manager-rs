@@ -1,37 +1,34 @@
 # Agent instructions
 
-## Reading order
+Before continuing work or planning a feature, read `docs/CONTEXT.md`. If a fact there disagrees with the code, trust the code, tell the user, and correct the file. If the code violates a decision or constraint, change neither and tell the user.
 
-1. `docs/PROJECT_CONTEXT.md` for the current application and evidence.
-2. `docs/TODO.md` for the active phase and authorization boundary.
-3. `docs/DECISIONS.md` for durable choices.
-4. `docs/specs/2026-10-01-ai-skill-manager-design.md` and the corresponding plan in `docs/plans/` before implementation.
+Before implementation, also read the relevant design in `docs/specs/` and its plan in `docs/plans/`, if any.
 
 ## Commands
 
-Verified on Windows on October 1, 2026: Node 24.21.0, npm 12.2.0, Rust/Cargo 1.98.1.
+On Windows, use `npm.cmd` instead of `npm`, and run Cargo in a Visual Studio developer environment if `link.exe` is missing.
 
-```powershell
-npm.cmd run check
-npm.cmd run build
+```bash
+npm ci
+npm run check
+npm run build
 cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
 cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
 cargo test --manifest-path src-tauri/Cargo.toml
 cargo build --manifest-path src-tauri/Cargo.toml
+npm run tauri dev
 ```
 
-Use `npm.cmd ci` to restore locked dependencies. Use `npm.cmd run tauri dev` for desktop testing; native picker behavior still needs user validation. Vite uses port 1420 with strict port checking.
+Vite requires port 1420. Ubuntu system packages are listed in `README.md`.
 
-## Conventions and boundaries
+## Rules
 
-- Keep the English interface and English project documents; conversational reports can follow the user's language.
-- Prefer standard library functions and the smallest working change. Keep filesystem logic testable without Tauri UI.
+- Keep the interface and project documents in English; reports follow the user's language.
+- Prefer the standard library and the smallest working change. Keep filesystem logic testable without Tauri UI.
 - Automated filesystem tests use disposable paths and must never modify real harness installations.
-- Distinguish automated, mocked browser, native startup, native interaction, and recycling evidence.
-- Stop at each planned phase for user validation and explicit authorization. The user accepted Phase 3 and authorized its commit/push on October 1, 2026. All three planned phases are complete; further work requires a defined scope. Packaging and release actions remain separately gated.
-- Commit/push, packaging, signing, publishing, and production changes require explicit authorization for their scope.
-- Keep Cargo/npm lockfiles versioned. Keep generated output and local configuration out of Git.
-
-## Context maintenance
-
-Update current work in `docs/TODO.md`, product facts in `docs/PROJECT_CONTEXT.md`, and durable choices in `docs/DECISIONS.md`. Preserve binding design/plan contracts and approval evidence; avoid duplicating them.
+- Report automated, mocked browser, native startup, native interaction, and recycling evidence separately.
+- Stop after each planned phase for user validation and explicit authorization. New work requires a defined scope.
+- Commit/push, packaging, signing, publishing, and production changes each require explicit authorization.
+- Keep the versions in `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml` equal; Packages checks them.
+- Keep npm and Cargo lockfiles versioned, and generated output and local configuration out of Git.
+- Keep `docs/CONTEXT.md` current by rewriting it, not appending history.
