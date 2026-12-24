@@ -47,8 +47,10 @@
 {#if (descriptor && !descriptor.destinationAvailable) || warnings.length}
 <!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable notices need keyboard focus.) -->
 <div class="notice-region" role="region" aria-label="Comparison notices" tabindex="0">
-{#if descriptor && !descriptor.destinationAvailable}
-  <p class="notice notice-error" role="alert"><span class="notice-icon"><Icon name="alert" size={12} /></span>{descriptor.builtIn ? 'This configured destination is currently unavailable. Choose another folder or install a selected skill to create it.' : 'This custom harness destination is unavailable. Choose an existing skills folder or remove this registration.'}</p>
+{#if descriptor?.builtIn && descriptor.destinationMissing}
+  <p class="notice notice-info" role="status"><span class="notice-icon"><Icon name="info" size={12} /></span>This skills folder does not exist yet. Installing the first skill creates it.</p>
+{:else if descriptor && !descriptor.destinationAvailable}
+  <p class="notice notice-error" role="alert"><span class="notice-icon"><Icon name="alert" size={12} /></span>{descriptor.builtIn ? 'This configured destination is unavailable. Check that it is a readable folder, or choose another one.' : 'This custom harness destination is unavailable. Choose an existing skills folder or remove this registration.'}</p>
 {/if}
 {#if warnings.length}
   <div class="scan-notices">

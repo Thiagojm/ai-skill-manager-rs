@@ -130,6 +130,7 @@ footer { flex-shrink: 0; display: flex; justify-content: space-between; padding:
 .harness-navigation { min-height: 0; padding: 14px 10px; display: flex; flex-direction: column; gap: 12px; border-right: 1px solid var(--border); }
 .harness-list { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 4px; }
 .harness-list button { flex-shrink: 0; text-align: left; padding: 10px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--muted); overflow-wrap: anywhere; cursor: pointer; font-size: 13px; }
+.harness-list button:focus-visible { outline-offset: -2px; }
 .harness-list button:hover { background: var(--panel-hover); }
 .harness-list button[aria-current="true"] { border-color: var(--border); background: var(--panel-raised); color: var(--accent); }
 .harness-list button { display: grid; gap: 2px; }

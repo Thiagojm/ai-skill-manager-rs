@@ -1787,6 +1787,40 @@ mod tests {
     }
 
     #[test]
+    fn first_install_creates_missing_grok_build_skills_folders() {
+        let _guard = test_lock();
+        let temp = tempfile::tempdir().unwrap();
+        let source = temp.path().join("source");
+        skill(&source, "First", b"first");
+        for (harness, root) in [("cursor", ".cursor"), ("grok", ".grok")] {
+            let root = temp.path().join(root);
+            fs::create_dir(&root).unwrap();
+            let destination = root.join("skills");
+            let settings_now = Settings {
+                source: Some(source.clone()),
+                destinations: [(harness.to_string(), destination.clone())].into(),
+                ..Settings::default()
+            };
+            let response = manager::scan(&settings_now, harness).unwrap();
+            assert!(!destination.exists());
+            record_scan(&response, begin_scan());
+            let prepared = prepare_operation(
+                &settings_now,
+                harness.to_string(),
+                &response.revision,
+                OperationAction::Install,
+                &["First".into()],
+            )
+            .unwrap();
+            execute_operation(&prepared.token, &settings_now, false, |_| Ok(()), |_| {}).unwrap();
+            assert_eq!(
+                fs::read(destination.join("First/.hidden/nested.txt")).unwrap(),
+                b"first"
+            );
+        }
+    }
+
+    #[test]
     fn custom_harness_supports_install_and_removed_registry_invalidates_confirmation() {
         let _guard = test_lock();
         let temp = tempfile::tempdir().unwrap();

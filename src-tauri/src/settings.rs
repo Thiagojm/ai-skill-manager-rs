@@ -28,6 +28,8 @@ pub struct HarnessDescriptor {
     pub built_in: bool,
     pub visible: bool,
     pub destination_available: bool,
+    /// Nothing exists at the destination yet, unlike a file, a broken link, or an unreadable path.
+    pub destination_missing: bool,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
@@ -152,6 +154,7 @@ fn harness_descriptors(settings: &Settings, roots: &ConfigurationRoots) -> Vec<H
                 built_in: true,
                 visible: configured || (configured_override && destination_available),
                 destination_available,
+                destination_missing: destination.is_some_and(|path| is_missing(path)),
             }
         })
         .collect();
@@ -165,9 +168,18 @@ fn harness_descriptors(settings: &Settings, roots: &ConfigurationRoots) -> Vec<H
                 .destinations
                 .get(id)
                 .is_some_and(|path| path.is_dir()),
+            destination_missing: settings
+                .destinations
+                .get(id)
+                .is_some_and(|path| is_missing(path)),
         }
     }));
     descriptors
+}
+
+fn is_missing(path: &Path) -> bool {
+    path.symlink_metadata()
+        .is_err_and(|error| error.kind() == std::io::ErrorKind::NotFound)
 }
 
 fn builtin_label(id: &str) -> Option<&'static str> {
@@ -495,8 +507,12 @@ mod tests {
         let grok = descriptor(&settings);
         assert!(grok.visible && grok.built_in);
         assert_eq!(grok.label, "Grok Build CLI");
-        assert!(!grok.destination_available);
+        assert!(!grok.destination_available && grok.destination_missing);
         assert!(!settings.destinations["grok"].exists());
+        fs::write(home.path().join(".grok/skills"), "not a folder").unwrap();
+        let grok = descriptor(&settings);
+        assert!(!grok.destination_available && !grok.destination_missing);
+        fs::remove_file(home.path().join(".grok/skills")).unwrap();
         fs::remove_dir(home.path().join(".grok")).unwrap();
         let destination = home.path().join("override");
         fs::create_dir(&destination).unwrap();

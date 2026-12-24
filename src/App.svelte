@@ -640,6 +640,8 @@
     loading = true
     scanProgress = null
     try {
+      // The first install creates the destination, so its availability must be read again.
+      harnesses = (await loadSettings()).harnesses.filter((harness) => harness.visible)
       const response = await scanSkills(activeHarness, false, (event) => acceptScanProgress(sequence, event))
       if (sequence === scanSequence) {
         scan = response

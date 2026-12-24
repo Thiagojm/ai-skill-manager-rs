@@ -10,6 +10,7 @@ export interface HarnessDescriptor {
   builtIn: boolean
   visible: boolean
   destinationAvailable: boolean
+  destinationMissing: boolean
 }
 
 export interface Settings {

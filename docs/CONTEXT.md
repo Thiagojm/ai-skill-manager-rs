@@ -34,6 +34,8 @@ Harnesses and discovery:
 - Settings are a local JSON file, with no database or service. Never overwrite malformed settings automatically.
 - Show built-ins when their configuration folder or saved destination exists; detection never creates folders.
 - `cursor` (`~/.cursor/skills`) is Grok Build and `grok` is Grok Build CLI. Keep both IDs: the rename did not move the folders.
+- The Grok Build desktop app also creates `~/.grok` for its own data, so the CLI tab can appear without the CLI installed.
+- A built-in destination that does not exist yet is a normal first-use state, shown as information, not an error.
 - Never rewrite settings to merge a custom harness that shares a built-in's path; show the shared-destination warning.
 - `~/.agents/skills` is not a built-in destination, although other tools read it. Do not claim harness isolation.
 - Removing a custom harness clears only its registration, never its files.
