@@ -58,11 +58,11 @@ Updates and releases ([updates design](specs/2026-12-21-app-updates-design.md)):
 
 ## Where we are
 
-Version 0.4.0 is [published](https://github.com/Thiagojm/ai-skill-manager-rs/releases/tag/v0.4.0). `main` is ahead of it, with the same version number: compact skill list, resizable Linux window, portal folder picker, and self-update for Linux copies in the home folder. The user validated that self-update on their Omarchy (Arch-based) machine, where they run a local copy from `~/.local/bin`; it is not a supported platform.
+Version 0.4.0 is [published](https://github.com/Thiagojm/ai-skill-manager-rs/releases/tag/v0.4.0). `main` is ahead of it, with the same version number: compact skill list, resizable Linux window, portal folder picker, and self-update for Linux copies in the home folder. The user validated the layout and that self-update on their Omarchy (Arch-based) machine, where they run a local copy from `~/.local/bin`; it is not a supported platform.
 
 ## Next
 
-1. The user tests the new layout and picker on Omarchy and Windows, and the picker on Ubuntu 22.04, because the portal replaced GTK there.
+1. The user tests the new layout and picker on Windows, and the portal folder picker on Omarchy and on Ubuntu 22.04, where it replaced GTK.
 2. Then the user decides on the next release, which needs a new version number.
 3. After that release, the user accepts a real update on Windows and Ubuntu, including the Ubuntu password dialog.
 
