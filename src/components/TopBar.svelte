@@ -11,12 +11,10 @@
 <header class="topbar">
   <a class="brand" href="#main" aria-label="AI Skill Manager home">
     <img class="brand-mark" src={appIcon} alt="" width="34" height="34" />
-    <span><strong>Skill Manager</strong><small>Local library comparison</small></span>
+    <strong>Skill Manager</strong>
   </a>
-  <div class="topbar-actions">
-    <span class="local-indicator"><i></i> Local workspace</span>
-    <button class="icon-button" type="button" onclick={onToggleTheme} {disabled} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} title="Change theme">
-      <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={18} />
-    </button>
-  </div>
+  <slot />
+  <button class="icon-button" type="button" onclick={onToggleTheme} {disabled} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} title="Change theme">
+    <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={18} />
+  </button>
 </header>

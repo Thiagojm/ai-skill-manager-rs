@@ -2,7 +2,7 @@
 
 ## What it is
 
-A Tauri desktop app for Windows x64 and Ubuntu 22.04 x64 that compares, installs, updates, and uninstalls whole local skill folders across AI coding tools ("harnesses"). Version 0.3.0 is the latest published release; the source is at 0.4.0.
+A Tauri desktop app for Windows x64 and Ubuntu 22.04 x64 that compares, installs, updates, and uninstalls whole local skill folders across AI coding tools ("harnesses"). Version 0.4.0 is the latest published release.
 
 ## Map
 
@@ -41,8 +41,9 @@ Harnesses and discovery:
 
 Interface:
 - Keep Tailwind installed although no utility classes are used; the user chose to retain it.
-- Keep list and details side by side at the 920x620 minimum, and text contrast at WCAG AA.
-- Keep the native folder picker and literal path entry; do not replace GTK to control its window.
+- The skill list is the app's main function: keep one line per skill and spend vertical space on the list before anything else.
+- Keep list and details side by side at 920x620 (the Windows minimum) and at half a screen, and text contrast at WCAG AA. Linux has no minimum size, because tiling window managers ignore it and clip the content.
+- On Linux, open folders through the desktop portal, not GTK in-process, at the user's request: tiling window managers tile the GTK dialog. Keep literal path entry, the only way in when no portal answers.
 
 Updates and releases ([updates design](specs/2026-12-21-app-updates-design.md)):
 - Install an update only after confirmation. Signatures are mandatory and bind the version.
@@ -53,12 +54,14 @@ Updates and releases ([updates design](specs/2026-12-21-app-updates-design.md)):
 
 ## Where we are
 
-All approved plans are complete. Version 0.4.0 is merged, and its signed packages were built from `main` ([Packages run](https://github.com/Thiagojm/ai-skill-manager-rs/actions/runs/50943395716)), but it is not published. The artifacts expire on January 5, 2027.
+Version 0.4.0 is [published](https://github.com/Thiagojm/ai-skill-manager-rs/releases/tag/v0.4.0). The approved skill-list layout, resizable Linux window, and portal folder picker are implemented on branch `skill-list-layout`, still at version 0.4.0, and await the user's test. The user runs a local build on Omarchy (Arch-based) from `~/.local`; this is not a supported platform, and self-update cannot work there because it needs `apt-get`.
 
 ## Next
 
-1. With the user's authorization, publish 0.4.0 from the `release` artifact using its [notes](releases/v0.4.0.md). If it has expired, run Packages again.
-2. After a later signed release, the user accepts a real update on Windows and Ubuntu, including the Ubuntu password dialog.
+1. The user tests the new layout and picker on Omarchy and Windows; then they decide on merging to `main` and releasing.
+2. Before that release, repeat the picker check on Ubuntu 22.04, because the portal replaced GTK there.
+3. Design self-update for Omarchy as separate work, at the user's request; it needs an approved design first.
+4. After a later signed release, the user accepts a real update on Windows and Ubuntu, including the Ubuntu password dialog.
 
 Pending user tests:
 - Grok Build harnesses and the hiding of folders without `SKILL.md`, in the desktop app.

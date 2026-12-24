@@ -53,30 +53,22 @@
 </script>
 
 <div class="list-pane">
-  <div class="list-toolbar">
-    <h2 class="sr-only">Skills</h2>
-    <div class="operation-actions">
-      <span class="action-hint" role="status" title={selectedCount ? undefined : 'Select skills to install, update or uninstall.'}>{#if !selectedCount}Select skills<span class="sr-only">{' to install, update or uninstall.'}</span>{/if}</span>
-      <button class="button {installSelectedCount ? 'button-primary' : 'button-secondary'} install-button" type="button" onclick={() => onPrepare('install')} disabled={!installSelectedCount || stale || loading || controlsDisabled} aria-label="Review selected skills for installation">Install{installSelectedCount ? ` (${installSelectedCount})` : ''}</button>
-      <button class="button button-secondary install-button" type="button" onclick={() => onPrepare('update')} disabled={!updateSelectedCount || stale || loading || controlsDisabled} aria-label="Review selected skills for update">Update{updateSelectedCount ? ` (${updateSelectedCount})` : ''}</button>
-      <button class="button button-quiet install-button" type="button" onclick={() => onPrepare('uninstall')} disabled={!uninstallSelectedCount || stale || loading || controlsDisabled} aria-label="Review selected skills for uninstallation">Uninstall{uninstallSelectedCount ? ` (${uninstallSelectedCount})` : ''}</button>
-      <button class="button button-quiet" type="button" onclick={onRefresh} disabled={loading || controlsDisabled} aria-label="Refresh comparison"><Icon name="refresh" /> <span>Refresh</span></button>
-    </div>
-  </div>
+  <h2 class="sr-only">Skills</h2>
   <div class="filters">
     <label class="search-field"><Icon name="search" /><span class="sr-only">Search skills</span><input bind:this={searchInput} bind:value={search} placeholder="Search skills…" /></label><span class="result-count">{filteredSkills.length} {filteredSkills.length === 1 ? 'result' : 'results'}</span>
+    <button class="icon-button" type="button" onclick={onRefresh} disabled={loading || controlsDisabled} aria-label="Refresh comparison" title="Refresh"><Icon name="refresh" /></button>
   </div>
   <div class="status-filters" aria-label="Filter by status">
     {#each statuses.filter((status) => status === 'all' || status === statusFilter || statusCounts[status]) as status}
       <button type="button" aria-pressed={statusFilter === status} onclick={() => statusFilter = status}>{status === 'all' ? 'All' : statusLabel(status)} <span>{statusCounts[status] ?? 0}</span></button>
     {/each}
   </div>
-  <div class="selection-controls">
-    <button class="button button-quiet" type="button" onclick={() => onChangeSelection('filtered')} disabled={controlsDisabled || stale || !filteredSkills.length || allFilteredSelected}>Select filtered</button>
-    <button class="button button-quiet" type="button" onclick={() => onChangeSelection('all')} disabled={controlsDisabled || stale || !selectedCount}>Clear selection</button>
-    <button class="button button-quiet" type="button" onclick={() => onChangeSelection('hidden')} disabled={controlsDisabled || stale || !hiddenSelectedCount}>Clear hidden selections</button>
+  <div class="list-actions">
+    <label class="select-visible"><input type="checkbox" checked={headerChecked} use:indeterminate={visibleSelected > 0 && !headerChecked} onclick={() => onChangeSelection(headerChecked ? 'visible' : 'filtered')} disabled={controlsDisabled || stale || !filteredSkills.length} aria-label="Select all visible skills" /> Select all</label>
+    <button class="button {installSelectedCount ? 'button-primary' : 'button-secondary'} install-button" type="button" onclick={() => onPrepare('install')} disabled={!installSelectedCount || stale || loading || controlsDisabled} aria-label="Review selected skills for installation">Install{installSelectedCount ? ` (${installSelectedCount})` : ''}</button>
+    <button class="button button-secondary install-button" type="button" onclick={() => onPrepare('update')} disabled={!updateSelectedCount || stale || loading || controlsDisabled} aria-label="Review selected skills for update">Update{updateSelectedCount ? ` (${updateSelectedCount})` : ''}</button>
+    <button class="button button-quiet install-button" type="button" onclick={() => onPrepare('uninstall')} disabled={!uninstallSelectedCount || stale || loading || controlsDisabled} aria-label="Review selected skills for uninstallation">Uninstall{uninstallSelectedCount ? ` (${uninstallSelectedCount})` : ''}</button>
   </div>
-  {#if selectedCount > 0}<p class="selection-note">{selectedCount} selected for review · {hiddenSelectedCount} hidden by filters</p>{/if}
 
   {#if loading && !hasScan}
     <div class="empty-state"><p>Scanning folders…</p></div>
@@ -85,18 +77,22 @@
   {:else if filteredSkills.length === 0}
     <div class="empty-state"><span class="empty-icon"><Icon name="search" size={20} /></span><h3>No skills found</h3><p>Try another search or check the selected folders.</p></div>
   {:else}
-    <label class="select-visible"><input type="checkbox" checked={headerChecked} use:indeterminate={visibleSelected > 0 && !headerChecked} onclick={() => onChangeSelection(headerChecked ? 'visible' : 'filtered')} disabled={controlsDisabled || stale} /> Select all visible skills</label>
     <div class="skill-list" aria-label="Comparison results">
       {#each filteredSkills as skill, index (skill.folderName)}
         <div class="skill-row" class:focused={focusedFolder === skill.folderName}>
           <input type="checkbox" checked={selectedNames.has(skill.folderName)} onchange={() => onToggle(skill)} aria-label="Select {skill.folderName}" disabled={controlsDisabled || stale} />
           <button class="skill-summary" type="button" data-folder={skill.folderName} onclick={() => focusedFolder = skill.folderName} onkeydown={(event) => rowKey(event, skill, index)} onkeyup={(event) => rowKey(event, skill, index)} aria-keyshortcuts="ArrowUp ArrowDown Space" aria-label="Show details for {skill.folderName}">
             <span class="skill-title">{skill.name || skill.folderName}</span>
-            <span class="skill-folder">{skill.folderName}</span>
+            {#if skill.name && skill.name !== skill.folderName}<span class="skill-folder">{skill.folderName}</span>{/if}
           </button>
           <span class="status status-{skill.status}"><i></i>{statusLabel(skill.status)}</span>
         </div>
       {/each}
     </div>
   {/if}
+  <div class="selection-bar">
+    <span role="status">{#if selectedCount}{selectedCount} selected{hiddenSelectedCount ? ` · ${hiddenSelectedCount} hidden by filters` : ''}{:else}Select skills to install, update or uninstall.{/if}</span>
+    {#if hiddenSelectedCount}<button class="button button-quiet" type="button" onclick={() => onChangeSelection('hidden')} disabled={controlsDisabled || stale} aria-label="Clear hidden selections">Clear hidden</button>{/if}
+    {#if selectedCount}<button class="button button-quiet" type="button" onclick={() => onChangeSelection('all')} disabled={controlsDisabled || stale} aria-label="Clear selection">Clear</button>{/if}
+  </div>
 </div>

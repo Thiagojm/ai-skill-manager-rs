@@ -18,6 +18,7 @@
 </script>
 
 <div class="destination-bar">
+  <slot />
   <div class="destination-label">
     <span class="eyebrow">Managed destination</span>
     <details class="path-disclosure">
@@ -33,9 +34,9 @@
   </div>
   <div class="destination-actions">
     <button class="button button-secondary" type="button" aria-pressed={overviewShown} onclick={onOverview} {disabled}>Overview</button>
-    <button class="button button-secondary" type="button" onclick={onChoose} {disabled}>Choose destination…</button>
-    <button class="button button-secondary" type="button" onclick={onOpen} {disabled}>Open folder</button>
     <MoreMenu label="More destination actions" items={[
+      { label: 'Choose destination…', disabled, onSelect: onChoose },
+      { label: 'Open folder', disabled, onSelect: onOpen },
       { label: 'Enter path…', disabled, onSelect: onEnterPath },
       { label: 'Copy path', disabled: !path, onSelect: onCopy },
       ...(descriptor?.builtIn ? [] : [{ label: 'Manage harness…', disabled, onSelect: onManage }]),

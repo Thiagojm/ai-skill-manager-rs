@@ -56,7 +56,7 @@ AI Skill Manager automatically resolves standard skill installation paths for po
 
 Cursor was renamed Grok Build on November 30, 2026, but the desktop app still uses the `.cursor` folder; the CLI uses `.grok`. Both can also discover skills in other tools' folders, such as `~/.agents/skills`; each tab manages only its configured destination. See the [Grok Build skill directories](https://docs.grok.com/build/agents-window/skills). If you previously added Cursor as a custom harness, you can remove that registration without affecting its skills.
 
-Built-in harnesses appear when their configuration folder or a saved destination exists. To manage another tool, select **Add harness**, enter a name, choose its existing skills folder, then click **Add harness**. The registration is saved locally and remains visible if that folder later becomes unavailable. Select a custom harness and use **Choose destination…** to repair its path or **Manage harness** to rename or remove it. Removing a registration only clears its saved name and path; it never deletes the skills folder or its contents.
+Built-in harnesses appear when their configuration folder or a saved destination exists. To manage another tool, select **Add harness**, enter a name, choose its existing skills folder, then click **Add harness**. The registration is saved locally and remains visible if that folder later becomes unavailable. Select a custom harness and use **More → Choose destination…** to repair its path or **Manage harness** to rename or remove it. Removing a registration only clears its saved name and path; it never deletes the skills folder or its contents.
 
 ---
 
@@ -92,7 +92,7 @@ sha256sum --ignore-missing -c SHA256SUMS.txt
 sudo apt install './AI.Skill.Manager_0.4.0_amd64.deb'
 ```
 
-Launch **AI Skill Manager** from your application menu. APT installs the declared runtime dependencies, including `xdg-utils`. The release includes both the Windows installer and Ubuntu package.
+Launch **AI Skill Manager** from your application menu. APT installs the declared runtime dependencies, including `xdg-utils` and `xdg-desktop-portal`. The release includes both the Windows installer and Ubuntu package.
 
 ### Option 3: Running from Source
 
@@ -145,15 +145,15 @@ library/
     SKILL.md
 ```
 
-The app remembers the last successfully selected source. Use the same button whenever you want another library. Choose a harness, then check **Managed destination**; **Choose destination…** changes that harness's saved destination. Merely opening a missing destination does not create it.
+The app remembers the last successfully selected source. Use the same button whenever you want another library. Choose a harness, then check its destination path; **More → Choose destination…** changes that harness's saved destination. Merely opening a missing destination does not create it.
 
-Use **Enter path…** beside either picker to type an absolute path and press Enter. Paths are literal: `~` and environment variables are not expanded. This also provides an alternative if the GTK picker is awkward on your desktop. **Open folder** opens the active destination in Explorer on Windows or through `xdg-open` on Ubuntu.
+Use **More → Enter path…** for the library or destination to type an absolute path and press Enter. Paths are literal: `~` and environment variables are not expanded. On Linux the picker is the one your desktop provides through `xdg-desktop-portal`; if none opens, **Enter path…** does the same job. **More → Open folder** opens the active destination in Explorer on Windows or through `xdg-open` on Ubuntu.
 
 ![Comparison view with example skills, harness tabs, source and destination controls, and file differences](docs/screenshots/comparison.png)
 
 ### 2. Compare and select skills
 
-Use the harness sidebar in wide windows or the harness selector in smaller windows. Search by name or folder identity; **Ctrl+F** focuses search outside dialogs and other editors. Status buttons show full-scan counts, independent of search. **Select filtered** adds visible rows to your selection; **Clear selection** clears all selections for the active harness, and **Clear hidden selections** clears only those outside the current filter. Hidden selections still participate in operation review.
+Use the harness sidebar in wide windows or the harness selector in smaller windows. Search by name or folder identity; **Ctrl+F** focuses search outside dialogs and other editors. Status buttons show full-scan counts, independent of search. **Select all** selects the visible rows. The bar below the list shows how many skills are selected and how many of those the filters hide; **Clear** clears all selections for the active harness, and **Clear hidden** clears only those outside the current filter. Hidden selections still participate in operation review.
 
 Click a skill name to inspect paths, metadata warnings, links and **Update destination differences**. The labels describe complete replacement with the source, including removal of destination-only entries. This does not preview Uninstall. Difference paths wrap in full; **Copy** copies the literal relative path. **Copy source path** and **Copy destination path** copy the configured parent paths, with inline success or failure feedback.
 

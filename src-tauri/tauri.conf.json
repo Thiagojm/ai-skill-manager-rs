@@ -29,7 +29,8 @@
     "linux": {
       "deb": {
         "depends": [
-          "xdg-utils"
+          "xdg-utils",
+          "xdg-desktop-portal"
         ]
       }
     },

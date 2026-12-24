@@ -28,7 +28,7 @@ printf '%s\n' "$validation_root"
 Record Ubuntu version, desktop/session type, package installation output and each outcome:
 
 - Launch from the application menu; inspect launcher and window icons.
-- Pick the disposable source and destination; verify Open folder. Add a custom harness pointing at the destination. Check built-in detection using only disposable account configuration folders.
+- Pick the disposable source and destination, and cancel the picker once; it is the desktop portal's dialog, not GTK's in-process one. Verify Open folder. Add a custom harness pointing at the destination. Check built-in detection using only disposable account configuration folders.
 - Install demo with link acknowledgement. Confirm `run.sh` remains executable, `linked.txt` is a regular materialized file and the external target is unchanged.
 - Add an obsolete file to the installed demo, modify source content and change only a script permission. Confirm differences appear and Update replaces the whole folder, removing the obsolete file.
 - Change source after opening a confirmation. Confirm the stale operation is refused and rescan before retrying.

@@ -672,11 +672,11 @@
 </svelte:head>
 
 <div class="app-shell">
-  <TopBar theme={settings.theme} disabled={controlsDisabled} onToggleTheme={toggleTheme} />
+  <TopBar theme={settings.theme} disabled={controlsDisabled} onToggleTheme={toggleTheme}>
+    <SourceToolbar source={settings.source} disabled={controlsDisabled} onCopy={() => copyPath(settings.source, 'Source path')} onChoose={chooseSource} onEnterPath={() => enterPath('source')} onOpen={openSource} />
+  </TopBar>
 
   <main id="main">
-    <SourceToolbar source={settings.source} disabled={controlsDisabled} onCopy={() => copyPath(settings.source, 'Source path')} onChoose={chooseSource} onEnterPath={() => enterPath('source')} onOpen={openSource} />
-
     <NoticeRegion {settingsError} {settingsFile} {stale} {loadError} />
     {#if update}
       <div class="notice notice-update" role="status"><span>Version {update.version} is available.</span><button class="button button-secondary" type="button" onclick={() => openUpdates(false)} disabled={controlsDisabled}>Review update</button></div>
@@ -697,9 +697,11 @@
           <div class="destination-actions"><button class="button button-primary" type="button" onclick={openAddDialog} disabled={controlsDisabled}><Icon name="plus" /> Add harness</button><button class="button button-secondary" type="button" onclick={() => refresh(false, true)} disabled={controlsDisabled}>Refresh</button></div>
         </div>
       {:else}
-      <HarnessNavigation {harnesses} {activeHarness} {overview} outdated={overviewOutdated} wide={wideNavigation} disabled={controlsDisabled} bind:element={harnessNavigation} onSwitch={switchHarness} onAdd={openAddDialog} />
+      {#if wideNavigation}<HarnessNavigation {harnesses} {activeHarness} {overview} outdated={overviewOutdated} wide={true} disabled={controlsDisabled} bind:element={harnessNavigation} onSwitch={switchHarness} onAdd={openAddDialog} />{/if}
       <div class="workspace-content">
-      <DestinationBar path={destinationPath} descriptor={activeDescriptor} warnings={scan?.warnings ?? []} disabled={controlsDisabled} onCopy={() => copyPath(destinationPath, 'Destination path')} onChoose={chooseDestination} onEnterPath={() => enterPath('destination')} onManage={openManageDialog} onOpen={openDestination} overviewShown={showOverview} onOverview={toggleOverview} />
+      <DestinationBar path={destinationPath} descriptor={activeDescriptor} warnings={scan?.warnings ?? []} disabled={controlsDisabled} onCopy={() => copyPath(destinationPath, 'Destination path')} onChoose={chooseDestination} onEnterPath={() => enterPath('destination')} onManage={openManageDialog} onOpen={openDestination} overviewShown={showOverview} onOverview={toggleOverview}>
+        {#if !wideNavigation}<HarnessNavigation {harnesses} {activeHarness} {overview} outdated={overviewOutdated} wide={false} disabled={controlsDisabled} bind:element={harnessNavigation} onSwitch={switchHarness} onAdd={openAddDialog} />{/if}
+      </DestinationBar>
       {#if showOverview}
         <OverviewMatrix {overview} {harnesses} {statuses} bind:searchInput={overviewSearchInput} outdated={overviewOutdated} running={overviewRunning} disabled={controlsDisabled} onRefresh={runOverview} onOpen={openFromOverview} />
       {:else}

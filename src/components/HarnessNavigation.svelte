@@ -29,10 +29,11 @@
         <button type="button" aria-current={activeHarness === harness.id ? 'true' : undefined} onclick={() => onSwitch(harness.id)} {disabled}><span>{harness.label}</span>{#if overview}<span class="harness-summary">{summary(harness.id, overview, outdated)}</span>{/if}</button>
       {/each}
     </div>
+    <button class="button button-secondary" type="button" onclick={onAdd} {disabled}><Icon name="plus" /> Add harness</button>
   {:else}
     <label class="compact-harness">Harness<select value={activeHarness} onchange={(event) => onSwitch(event.currentTarget.value)} {disabled}>
       {#each harnesses as harness (harness.id)}<option value={harness.id}>{harness.label}{overview ? ` — ${summary(harness.id, overview, outdated)}` : ''}</option>{/each}
     </select></label>
+    <button class="icon-button" type="button" onclick={onAdd} {disabled} aria-label="Add harness" title="Add harness"><Icon name="plus" /></button>
   {/if}
-  <button class="button button-secondary" type="button" onclick={onAdd} {disabled}><Icon name="plus" /> Add harness</button>
 </nav>

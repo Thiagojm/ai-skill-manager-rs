@@ -11,10 +11,9 @@
   import Icon from './Icon.svelte'
 </script>
 
-<section class="source-card" aria-labelledby="source-title">
+<section class="source-toolbar" aria-labelledby="source-title">
   <div class="source-copy">
     <h1 id="source-title">Skill library</h1>
-    {#if !source}<p>Choose a parent folder containing skill folders.</p>{/if}
     <details class="path-disclosure">
       <summary>
         <span class="path-preview" title={source ?? ''}>{source || 'Choose a folder containing skills'}</span>
