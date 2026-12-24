@@ -58,11 +58,11 @@ Updates and releases ([updates design](specs/2026-12-21-app-updates-design.md)):
 
 ## Where we are
 
-Version 0.4.0 is [published](https://github.com/Thiagojm/ai-skill-manager-rs/releases/tag/v0.4.0). The approved skill-list layout, resizable Linux window, and portal folder picker are implemented on branch `skill-list-layout`, still at version 0.4.0, and await the user's test. The user runs a local build on Omarchy (Arch-based) from `~/.local`; this is not a supported platform. Self-update for such home-folder copies is implemented on the same branch and awaits the user's test.
+Version 0.4.0 is [published](https://github.com/Thiagojm/ai-skill-manager-rs/releases/tag/v0.4.0). The approved skill-list layout, resizable Linux window, and portal folder picker are implemented on branch `skill-list-layout`, still at version 0.4.0, and await the user's test. The user runs a local build on Omarchy (Arch-based) from `~/.local`; this is not a supported platform. Self-update for such home-folder copies is on the same branch; on December 24, 2026 the user updated a 0.3.9 test copy to the published 0.4.0 there.
 
 ## Next
 
-1. The user tests self-update on Omarchy, from a 0.3.9 test copy to the published 0.4.0, and the new layout and picker on Omarchy and Windows; then they decide on merging to `main` and releasing.
+1. The user tests the new layout and picker on Omarchy and Windows; then they decide on merging to `main` and releasing.
 2. Before that release, repeat the picker check on Ubuntu 22.04, because the portal replaced GTK there.
 3. After a later signed release, the user accepts a real update on Windows and Ubuntu, including the Ubuntu password dialog.
 
