@@ -130,7 +130,7 @@ npm run tauri dev
 
 ## 📖 Quick Tutorial
 
-Screenshots show an earlier interface in a browser with demonstration data and example paths. Some labels and controls have since changed; these images illustrate the workflow and do not establish native validation.
+Screenshots show the current interface in a browser with demonstration data and example paths; they illustrate the workflow and do not establish native validation.
 
 ### 1. Choose your library and destination
 
@@ -149,7 +149,7 @@ The app remembers the last successfully selected source. Use the same button whe
 
 Use **More → Enter path…** for the library or destination to type an absolute path and press Enter. Paths are literal: `~` and environment variables are not expanded. On Linux the picker is the one your desktop provides through `xdg-desktop-portal`; if none opens, **Enter path…** does the same job. **More → Open folder** opens the active destination in Explorer on Windows or through `xdg-open` on Ubuntu.
 
-![Comparison view with example skills, harness tabs, source and destination controls, and file differences](docs/screenshots/comparison.png)
+![Comparison view with example skills, harness sidebar, source and destination controls, and file differences](docs/screenshots/comparison.png)
 
 ### 2. Compare and select skills
 
@@ -163,19 +163,19 @@ Use the checkbox beside each skill to select it for an action; clicking its name
 
 Select one or more **Missing** skills and click **Install**. Review the folders and destination, then choose **Confirm install** or **Cancel**. Installation copies the complete folder, including scripts and supporting resources, using a verified staged copy.
 
-![Install confirmation listing the selected skill and destination](docs/screenshots/install.png)
+![Install confirmation listing the selected skills and destination](docs/screenshots/install.png)
 
 ### 4. Update different skills
 
 Select **Different** skills and click **Update**, then review **Confirm update**. Update replaces the complete destination folder with the source. Destination-only files leave with the old folder; this is not a merge. The old folder moves to the system trash before the replacement is placed.
 
-![Update confirmation explaining whole-folder replacement and Recycle Bin recovery](docs/screenshots/update.png)
+![Update confirmation explaining whole-folder replacement and system trash recovery](docs/screenshots/update.png)
 
 ### 5. Uninstall installed skills
 
 Select installed skills, including **Installed only**, and click **Uninstall**. Verify the destination and names before **Confirm uninstall**. The complete folders move to the system trash. If recycling fails, the affected operation fails without a permanent-delete fallback. Restore manually through the operating system's trash interface when available; the operating system controls retention.
 
-![Uninstall confirmation showing the selected folder and Recycle Bin notice](docs/screenshots/uninstall.png)
+![Uninstall confirmation showing the selected folder and system trash notice](docs/screenshots/uninstall.png)
 
 ### 6. Review results and refresh
 
