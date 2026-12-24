@@ -1,6 +1,6 @@
 # Application updates from GitHub releases
 
-Status: On December 21, 2026 the user chose confirmation before installing, delegated the signing and Windows/Ubuntu choices, and authorized implementation, commit and push. Creating the signing key, storing secrets, running Packages and publishing a release remain separate user actions.
+Status: On December 21, 2026 the user chose confirmation before installing, delegated the signing and Windows/Ubuntu choices, and authorized implementation, commit and push. Creating the signing key, storing secrets, running Packages and publishing a release remain separate user actions. On December 24, 2026 the user approved self-update for Linux copies in the home folder.
 
 ## Goal and boundaries
 
@@ -19,6 +19,10 @@ Tell the user when a newer release exists and install it only after an explicit 
 
 - Windows: the NSIS installer runs with a progress bar, closes the app and reopens it.
 - Ubuntu: the verified `.deb` is installed by `apt-get` through `pkexec`, so only the system dialog asks for the administrator password; the app then restarts. The updater plugin's own Debian path is not used, because after a cancelled system dialog it asks for the password itself.
+- Linux copy in the home folder, such as `~/.local/bin`: `apt-get` does not manage this copy, so the app replaces the program itself, without a password. This applies when the running program has the Debian bundle type and its resolved path is inside the home folder; a copy under `/usr` always uses the Ubuntu path.
+  - The same verified `.deb` is unpacked with `bsdtar`, which must be installed. The new program is staged beside the current one and swapped by rename, then the app restarts from the original path.
+  - The replaced program is kept beside it as `<name>.previous`. Any failure before the swap leaves the current program untouched and shows the reason.
+  - Only the program is replaced, not the icon or menu entry, and dependencies are not checked. This does not make other distributions supported.
 
 ## Trust
 
@@ -42,4 +46,4 @@ The release must be published as the latest one, not as a prerelease, with every
 
 ## Validation
 
-Automated tests cover eligibility, progress, and check/download/verification against a local server with a disposable key, including tampered packages and a wrong signed version. The interface is checked in a mocked browser. Real installation on Windows and Ubuntu needs two signed releases and user acceptance.
+Automated tests cover eligibility, progress, and check/download/verification against a local server with a disposable key, including tampered packages and a wrong signed version. Tests in disposable folders cover the choice of Linux path, the swap, and failures that keep the current program. The interface is checked in a mocked browser. Real installation on Windows and Ubuntu needs two signed releases and user acceptance.

@@ -21,7 +21,7 @@
 <dialog bind:this={dialog} class="operation-dialog" aria-labelledby="update-title" oncancel={(event) => { if (installing) event.preventDefault() }}>
   <div class="dialog-heading"><span class="eyebrow">Application update</span>
     <h2 id="update-title">{checking ? 'Checking for updates…' : update ? `Install version ${update.version}?` : error ? 'Updates are unavailable' : 'You have the latest version'}</h2>
-    {#if update && !checking}<p>You have version {update.currentVersion}. The app downloads the new version from GitHub, checks its signature, installs it and restarts. Your skills and settings are kept. Ubuntu asks for your administrator password.</p>{/if}
+    {#if update && !checking}<p>You have version {update.currentVersion}. The app downloads the new version from GitHub, checks its signature, installs it and restarts. Your skills and settings are kept. The Ubuntu package asks for your administrator password; a Linux copy in your home folder does not.</p>{/if}
   </div>
   {#if update?.notes && !checking}
     <!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable notes need keyboard focus.) -->

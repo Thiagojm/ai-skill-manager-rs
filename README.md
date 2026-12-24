@@ -119,7 +119,7 @@ On Ubuntu, use `npm` instead of `npm.cmd`:
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev xdg-utils
+sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev xdg-utils libarchive-tools
 git clone https://github.com/Thiagojm/ai-skill-manager-rs.git
 cd ai-skill-manager-rs
 npm ci

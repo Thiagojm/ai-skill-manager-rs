@@ -51,19 +51,20 @@ Updates and releases ([updates design](specs/2026-12-21-app-updates-design.md)):
 - Install an update only after confirmation. Signatures are mandatory and bind the version.
 - The user alone holds the private signing key; losing it ends updates for installed copies.
 - On Ubuntu, install through `pkexec`, not the updater plugin's path, which can ask for the password itself.
+- A Linux copy in the home folder replaces its own program from the same signed `.deb`, unpacked with `bsdtar`, and keeps the old one as `<name>.previous`. Restart through Tauri's cached startup path; `/proc/self/exe` can follow the replaced file.
+- Only copies taken from a `.deb` can update; `--no-bundle` builds have no bundle type and refuse.
 - Packages runs manually and never publishes. Publish as the latest release, not a prerelease, with every file from the `release` artifact.
 - Do not claim support for Ubuntu 24.04 or other distributions; only 22.04 was validated.
 
 ## Where we are
 
-Version 0.4.0 is [published](https://github.com/Thiagojm/ai-skill-manager-rs/releases/tag/v0.4.0). The approved skill-list layout, resizable Linux window, and portal folder picker are implemented on branch `skill-list-layout`, still at version 0.4.0, and await the user's test. The user runs a local build on Omarchy (Arch-based) from `~/.local`; this is not a supported platform, and self-update cannot work there because it needs `apt-get`.
+Version 0.4.0 is [published](https://github.com/Thiagojm/ai-skill-manager-rs/releases/tag/v0.4.0). The approved skill-list layout, resizable Linux window, and portal folder picker are implemented on branch `skill-list-layout`, still at version 0.4.0, and await the user's test. The user runs a local build on Omarchy (Arch-based) from `~/.local`; this is not a supported platform. Self-update for such home-folder copies is implemented on the same branch and awaits the user's test.
 
 ## Next
 
-1. The user tests the new layout and picker on Omarchy and Windows; then they decide on merging to `main` and releasing.
+1. The user tests self-update on Omarchy, from a 0.3.9 test copy to the published 0.4.0, and the new layout and picker on Omarchy and Windows; then they decide on merging to `main` and releasing.
 2. Before that release, repeat the picker check on Ubuntu 22.04, because the portal replaced GTK there.
-3. Design self-update for Omarchy as separate work, at the user's request; it needs an approved design first.
-4. After a later signed release, the user accepts a real update on Windows and Ubuntu, including the Ubuntu password dialog.
+3. After a later signed release, the user accepts a real update on Windows and Ubuntu, including the Ubuntu password dialog.
 
 Pending user tests:
 - Grok Build harnesses and the hiding of folders without `SKILL.md`, in the desktop app.

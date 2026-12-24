@@ -1,3 +1,5 @@
+#[cfg(target_os = "linux")]
+use std::path::Path;
 use std::{
     sync::{Mutex, PoisonError},
     time::Duration,
@@ -145,9 +147,112 @@ fn install(_app: &AppHandle, update: &Update, bytes: &[u8]) -> Result<(), String
 
 #[cfg(target_os = "linux")]
 fn install(app: &AppHandle, _update: &Update, bytes: &[u8]) -> Result<(), String> {
+    use tauri::Manager;
     // `Update::download` already verified these bytes.
-    install_deb(bytes, "pkexec")?;
+    // Tauri resolves this path before `main`, so it still names the program after the swap, and
+    // `restart` opens the same path. `/proc/self/exe` would follow the replaced file instead.
+    let program = tauri::process::current_binary(&app.env())
+        .map_err(|error| format!("Could not find the installed program: {error}"))?;
+    let home = app
+        .path()
+        .home_dir()
+        .and_then(|home| Ok(home.canonicalize()?));
+    if home.is_ok_and(|home| is_home_copy(&program, &home)) {
+        replace_program(bytes, &program, "bsdtar")?;
+    } else {
+        install_deb(bytes, "pkexec")?;
+    }
     app.restart()
+}
+
+/// A copy the user placed in the home folder, which no package manager owns.
+#[cfg(target_os = "linux")]
+fn is_home_copy(program: &Path, home: &Path) -> bool {
+    program.starts_with(home) && !program.starts_with("/usr")
+}
+
+/// Swaps only the program, keeping the replaced one beside it as `<name>.previous`.
+#[cfg(target_os = "linux")]
+fn replace_program(
+    bytes: &[u8],
+    program: &Path,
+    bsdtar: impl AsRef<std::ffi::OsStr>,
+) -> Result<(), String> {
+    let failed = |error: std::io::Error| format!("The update was not installed: {error}");
+    let folder = program
+        .parent()
+        .ok_or("The update was not installed: the program has no parent folder.")?;
+    let permissions = std::fs::metadata(program).map_err(failed)?.permissions();
+    let mut previous = program.as_os_str().to_owned();
+    previous.push(".previous");
+
+    let work = tempfile::Builder::new()
+        .prefix("ai-skill-manager-update")
+        .tempdir()
+        .map_err(failed)?;
+    let package = work.path().join("update.deb");
+    let data = work.path().join("data.tar");
+    std::fs::write(&package, bytes).map_err(failed)?;
+    let bsdtar = bsdtar.as_ref();
+    extract(
+        bsdtar,
+        &package,
+        "data.tar*",
+        std::fs::File::create(&data).map_err(failed)?,
+    )?;
+
+    // Staged beside the program, so each rename is atomic; dropped files are deleted.
+    let staged = tempfile::NamedTempFile::new_in(folder).map_err(failed)?;
+    extract(
+        bsdtar,
+        &data,
+        "usr/bin/ai-skill-manager",
+        staged.as_file().try_clone().map_err(failed)?,
+    )?;
+    if staged.as_file().metadata().map_err(failed)?.len() == 0 {
+        return Err("The update was not installed: the package has no program.".into());
+    }
+    staged
+        .as_file()
+        .set_permissions(permissions)
+        .map_err(failed)?;
+    staged.as_file().sync_all().map_err(failed)?;
+
+    let backup = tempfile::NamedTempFile::new_in(folder).map_err(failed)?;
+    std::fs::copy(program, backup.path()).map_err(failed)?;
+    backup
+        .persist(&previous)
+        .map_err(|error| failed(error.error))?;
+    staged
+        .persist(program)
+        .map_err(|error| failed(error.error))?;
+    Ok(())
+}
+
+/// Writes one archive member to `output`, so no archive path ever reaches the disk.
+#[cfg(target_os = "linux")]
+fn extract(
+    bsdtar: &std::ffi::OsStr,
+    archive: &Path,
+    member: &str,
+    output: std::fs::File,
+) -> Result<(), String> {
+    let result = std::process::Command::new(bsdtar)
+        .arg("-xOf")
+        .arg(archive)
+        .arg(member)
+        .stdout(output)
+        .output()
+        .map_err(|error| {
+            format!("The update was not installed: could not run bsdtar, which unpacks it: {error}")
+        })?;
+    if result.status.success() {
+        return Ok(());
+    }
+    Err(format!(
+        "The update was not installed: the package could not be unpacked. {}",
+        String::from_utf8_lossy(&result.stderr).trim()
+    ))
 }
 
 #[cfg(target_os = "linux")]
@@ -218,5 +323,100 @@ mod tests {
         assert!(install_deb(b"package", &elevate)
             .unwrap_err()
             .contains("apt-get returned"));
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn only_programs_in_the_home_folder_are_replaced_directly() {
+        let home = Path::new("/home/user");
+        let copy = |path: &str| is_home_copy(Path::new(path), home);
+        assert!(copy("/home/user/.local/bin/ai-skill-manager"));
+        assert!(!copy("/usr/bin/ai-skill-manager"));
+        assert!(!copy("/home/username/ai-skill-manager"));
+        assert!(!copy("/opt/ai-skill-manager"));
+        assert!(!is_home_copy(
+            Path::new("/usr/bin/ai-skill-manager"),
+            Path::new("/")
+        ));
+    }
+
+    /// A package laid out like the released one, with the program at `member`.
+    #[cfg(target_os = "linux")]
+    fn package(root: &Path, member: &str, content: &[u8]) -> Vec<u8> {
+        let tree = root.join("tree");
+        let program = tree.join(member);
+        std::fs::create_dir_all(program.parent().unwrap()).unwrap();
+        std::fs::write(program, content).unwrap();
+        let bsdtar = |args: &[&str], folder: &Path| {
+            let status = std::process::Command::new("bsdtar")
+                .args(args)
+                .current_dir(folder)
+                .status()
+                .expect("these tests need bsdtar (libarchive-tools on Ubuntu)");
+            assert!(status.success());
+        };
+        bsdtar(&["-czf", "../data.tar.gz", "./usr"], &tree);
+        std::fs::write(root.join("debian-binary"), "2.0\n").unwrap();
+        bsdtar(
+            &[
+                "--format=ar",
+                "-cf",
+                "update.deb",
+                "debian-binary",
+                "data.tar.gz",
+            ],
+            root,
+        );
+        std::fs::remove_dir_all(tree).unwrap();
+        std::fs::read(root.join("update.deb")).unwrap()
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn home_copy_is_swapped_and_the_previous_program_is_kept() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = tempfile::tempdir().unwrap();
+        let bin = root.path().join("bin");
+        std::fs::create_dir(&bin).unwrap();
+        let program = bin.join("ai-skill-manager");
+        let previous = bin.join("ai-skill-manager.previous");
+        std::fs::write(&program, "one").unwrap();
+        std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
+        for (old, new) in [("one", "two"), ("two", "three")] {
+            let bytes = package(root.path(), "usr/bin/ai-skill-manager", new.as_bytes());
+            replace_program(&bytes, &program, "bsdtar").unwrap();
+            assert_eq!(std::fs::read_to_string(&program).unwrap(), new);
+            assert_eq!(std::fs::read_to_string(&previous).unwrap(), old);
+            for path in [&program, &previous] {
+                let mode = std::fs::metadata(path).unwrap().permissions().mode();
+                assert_eq!(mode & 0o777, 0o755);
+            }
+            assert_eq!(std::fs::read_dir(&bin).unwrap().count(), 2);
+        }
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn failed_replacement_leaves_the_home_copy_untouched() {
+        let root = tempfile::tempdir().unwrap();
+        let bin = root.path().join("bin");
+        std::fs::create_dir(&bin).unwrap();
+        let program = bin.join("ai-skill-manager");
+        std::fs::write(&program, "current").unwrap();
+        let good = package(root.path(), "usr/bin/ai-skill-manager", b"new");
+        let missing = package(root.path(), "usr/bin/other", b"new");
+        let empty = package(root.path(), "usr/bin/ai-skill-manager", b"");
+        let absent = root.path().join("no-bsdtar");
+        for (bytes, bsdtar, reason) in [
+            (&b"not a package"[..], Path::new("bsdtar"), "unpacked"),
+            (&missing, Path::new("bsdtar"), "unpacked"),
+            (&empty, Path::new("bsdtar"), "has no program"),
+            (&good, &absent, "could not run bsdtar"),
+        ] {
+            let error = replace_program(bytes, &program, bsdtar).unwrap_err();
+            assert!(error.contains(reason), "{error}");
+            assert_eq!(std::fs::read_to_string(&program).unwrap(), "current");
+            assert_eq!(std::fs::read_dir(&bin).unwrap().count(), 1);
+        }
     }
 }
