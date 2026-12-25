@@ -2,7 +2,7 @@
 
 ## What it is
 
-A Tauri desktop app for Windows x64 and Ubuntu 22.04 x64 that compares, installs, updates, and uninstalls whole local skill folders across AI coding tools ("harnesses"). Version 0.4.0 is the latest published release.
+A Tauri desktop app for Windows x64 and Ubuntu 22.04 x64 that compares, installs, updates, and uninstalls whole local skill folders across AI coding tools ("harnesses"). Version 0.5.0 is the latest published release.
 
 ## Map
 
@@ -58,13 +58,12 @@ Updates and releases ([updates design](specs/2026-12-21-app-updates-design.md)):
 
 ## Where we are
 
-Version 0.4.0 is [published](https://github.com/Thiagojm/ai-skill-manager-rs/releases/tag/v0.4.0). `main` is ahead of it, with the same version number: compact skill list, resizable Linux window, portal folder picker, and self-update for Linux copies in the home folder. The user validated the layout and that self-update on their Omarchy (Arch-based) machine, where they run a local copy from `~/.local/bin`; it is not a supported platform.
+Version 0.5.0 is [published](https://github.com/Thiagojm/ai-skill-manager-rs/releases/tag/v0.5.0). On December 25, 2026 the user updated an installed 0.4.0 to it from inside the app on Windows, the first real update between two signed releases. The user also validated the compact layout and the folder picker on Windows, and the layout and the home-folder self-update on their Omarchy (Arch-based) machine, where they run a local copy from `~/.local/bin`; it is not a supported platform.
 
 ## Next
 
-1. The user tests the new layout and picker on Windows, and the portal folder picker on Omarchy and on Ubuntu 22.04, where it replaced GTK.
-2. Then the user decides on the next release, which needs a new version number.
-3. After that release, the user accepts a real update on Windows and Ubuntu, including the Ubuntu password dialog.
+1. When the user has access to Ubuntu 22.04 again (deferred on December 25, 2026), they test a real update from 0.4.0 to 0.5.0, including the password dialog, and the portal folder picker, which replaced GTK.
+2. The user tests the portal folder picker on Omarchy.
 
 Pending user tests:
 - Grok Build harnesses and the hiding of folders without `SKILL.md`, in the desktop app.
