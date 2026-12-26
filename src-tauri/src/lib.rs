@@ -1,3 +1,4 @@
+mod git;
 mod manager;
 mod operations;
 mod settings;
@@ -45,6 +46,20 @@ fn open_source_folder(app: tauri::AppHandle) -> Result<(), String> {
         return Err(error);
     }
     open_folder(&source_folder_target(&response.settings)?)
+}
+
+#[tauri::command]
+async fn pull_source(app: tauri::AppHandle) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let _guard = operations::acquire()?;
+        let response = settings::load(&app);
+        if let Some(error) = response.error {
+            return Err(error);
+        }
+        git::pull(&source_folder_target(&response.settings)?)
+    })
+    .await
+    .map_err(|error| format!("Git pull could not finish: {error}"))?
 }
 
 fn source_folder_target(settings: &settings::Settings) -> Result<PathBuf, String> {
@@ -175,6 +190,14 @@ async fn scan_skills(
     .map_err(|error| format!("Skill scan could not finish: {error}"))?
 }
 
+fn visible_harnesses(harnesses: Vec<settings::HarnessDescriptor>) -> Vec<manager::Harness> {
+    harnesses
+        .into_iter()
+        .filter(|harness| harness.visible)
+        .map(|harness| harness.id)
+        .collect()
+}
+
 #[tauri::command]
 async fn scan_overview(
     app: tauri::AppHandle,
@@ -189,12 +212,7 @@ async fn scan_overview(
         if let Some(error) = response.error {
             return Err(error);
         }
-        let harnesses: Vec<_> = response
-            .harnesses
-            .into_iter()
-            .filter(|harness| harness.visible)
-            .map(|harness| harness.id)
-            .collect();
+        let harnesses = visible_harnesses(response.harnesses);
         manager::scan_overview(&response.settings, &harnesses, &|event| {
             if let Some(channel) = &on_progress {
                 let _ = channel.send(event);
@@ -223,6 +241,26 @@ async fn prepare_operation(
     })
     .await
     .map_err(|error| format!("Operation preparation could not finish: {error}"))?
+}
+
+#[tauri::command]
+async fn prepare_updates(
+    app: tauri::AppHandle,
+    on_progress: tauri::ipc::Channel<manager::ScanProgress>,
+) -> Result<operations::UpdatesResponse, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let _guard = operations::acquire()?;
+        let response = settings::load(&app);
+        if let Some(error) = response.error {
+            return Err(error);
+        }
+        let harnesses = visible_harnesses(response.harnesses);
+        operations::prepare_updates(&response.settings, &harnesses, &|event| {
+            let _ = on_progress.send(event);
+        })
+    })
+    .await
+    .map_err(|error| format!("Update preparation could not finish: {error}"))?
 }
 
 #[tauri::command]
@@ -258,9 +296,11 @@ pub fn run() {
             save_settings,
             open_harness_folder,
             open_source_folder,
+            pull_source,
             scan_skills,
             scan_overview,
             prepare_operation,
+            prepare_updates,
             execute_operation,
             updates::check_for_update,
             updates::install_update

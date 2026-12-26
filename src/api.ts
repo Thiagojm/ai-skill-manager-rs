@@ -26,6 +26,7 @@ export interface SettingsResponse {
   settingsFile: string
   error: string | null
   harnesses: HarnessDescriptor[]
+  sourceVersioned: boolean
 }
 
 export interface Difference {
@@ -99,12 +100,18 @@ export interface PreparedSkill {
 }
 
 export interface PrepareResponse {
+  harness: Harness
   action: OperationAction
   token: string
   eligible: PreparedSkill[]
   skipped: string[]
   destinationPath: string
   warnings: string[]
+}
+
+export interface UpdatesResponse {
+  plans: PrepareResponse[]
+  problems: string[]
 }
 
 export interface OperationEvent {
@@ -114,6 +121,8 @@ export interface OperationEvent {
   total: number
   success: boolean | null
   message: string | null
+  // Set by the interface when one confirmation covers several harnesses.
+  harness?: Harness
 }
 
 export interface UpdateInfo {
@@ -134,6 +143,7 @@ export const loadSettings = () => invoke<SettingsResponse>('load_settings')
 export const saveSettings = (settings: Settings) => invoke<void>('save_settings', { settings })
 export const openHarnessFolder = (harness: Harness) => invoke<void>('open_harness_folder', { harness })
 export const openSourceFolder = () => invoke<void>('open_source_folder')
+export const pullSource = () => invoke<string>('pull_source')
 export const scanSkills = (harness: Harness, reuseSource = false, onProgress?: (event: ScanProgress) => void) => {
   const channel = onProgress ? new Channel<ScanProgress>() : undefined
   if (channel && onProgress) channel.onmessage = onProgress
@@ -146,6 +156,11 @@ export const scanOverview = (onProgress: (event: ScanProgress) => void) => {
 }
 export const prepareOperation = (action: OperationAction, harness: Harness, revision: string, selected: string[]) =>
   invoke<PrepareResponse>('prepare_operation', { action, harness, revision, selected })
+export const prepareUpdates = (onProgress: (event: ScanProgress) => void) => {
+  const channel = new Channel<ScanProgress>()
+  channel.onmessage = onProgress
+  return invoke<UpdatesResponse>('prepare_updates', { onProgress: channel })
+}
 export const executeOperation = (
   token: string,
   acknowledgeLinks: boolean,

@@ -8,6 +8,9 @@
   export let onChoose: () => void
   export let onEnterPath: () => void
   export let onOpen: () => void
+  export let versioned: boolean
+  export let onPull: () => void
+  export let onUpdateInstalled: () => void
   import Icon from './Icon.svelte'
 </script>
 
@@ -25,7 +28,10 @@
       </div>
     </details>
   </div>
-  <div class="destination-actions"><button class="button button-primary" type="button" onclick={onChoose} {disabled}>
+  <div class="destination-actions">
+    {#if versioned}<button class="button button-secondary" type="button" title="Run git pull in the skill library" onclick={onPull} {disabled}>Git pull</button>{/if}
+    <button class="button button-secondary" type="button" title="Update outdated skills already installed in every harness" onclick={onUpdateInstalled} disabled={disabled || !source}>Update installed…</button>
+    <button class="button button-primary" type="button" onclick={onChoose} {disabled}>
     <Icon name="plus" /> Choose folder…
   </button><MoreMenu label="More skill library actions" items={[
     { label: 'Enter path…', disabled, onSelect: onEnterPath },

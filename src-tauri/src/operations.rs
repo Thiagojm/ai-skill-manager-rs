@@ -86,12 +86,20 @@ pub struct PreparedSkill {
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PrepareResponse {
+    pub harness: Harness,
     pub token: String,
     pub action: OperationAction,
     pub eligible: Vec<PreparedSkill>,
     pub skipped: Vec<String>,
     pub destination_path: PathBuf,
     pub warnings: Vec<String>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdatesResponse {
+    pub plans: Vec<PrepareResponse>,
+    pub problems: Vec<String>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -137,7 +145,12 @@ pub fn record_scan(scan: &ScanResponse, generation: u64) {
     if generation != GENERATION.load(Ordering::Acquire) {
         return;
     }
-    scans().lock().unwrap_or_else(|e| e.into_inner()).clear();
+    let mut scans = scans().lock().unwrap_or_else(|e| e.into_inner());
+    scans.clear();
+    scans.insert(scan.revision.clone(), baseline(scan));
+}
+
+fn baseline(scan: &ScanResponse) -> ScanBaseline {
     let skills = scan
         .skills
         .iter()
@@ -179,17 +192,14 @@ pub fn record_scan(scan: &ScanResponse, generation: u64) {
             ))
         })
         .collect();
-    scans().lock().unwrap_or_else(|e| e.into_inner()).insert(
-        scan.revision.clone(),
-        ScanBaseline {
-            harness: scan.harness.clone(),
-            source_parent: scan.resolved_source_path.clone(),
-            destination_resolved: scan.resolved_destination_path.clone(),
-            warnings: scan.warnings.clone(),
-            skills,
-            installed,
-        },
-    );
+    ScanBaseline {
+        harness: scan.harness.clone(),
+        source_parent: scan.resolved_source_path.clone(),
+        destination_resolved: scan.resolved_destination_path.clone(),
+        warnings: scan.warnings.clone(),
+        skills,
+        installed,
+    }
 }
 
 pub fn prepare_operation(
@@ -210,6 +220,82 @@ pub fn prepare_operation(
     if baseline.harness != harness {
         return Err("This comparison belongs to another harness. Refresh and try again.".into());
     }
+    let response = plan_operation(settings_now, baseline, action, selected)?;
+    plans()
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .retain(|token, _| *token == response.token);
+    Ok(response)
+}
+
+/// Plans an update of every installed skill that differs from the library, one plan per
+/// destination. Skills that are not installed are never added. Scan baselines stay valid.
+pub fn prepare_updates(
+    settings_now: &Settings,
+    harnesses: &[Harness],
+    progress: &manager::ProgressSink<'_>,
+) -> Result<UpdatesResponse, String> {
+    if settings_now.source.is_none() {
+        return Err("Choose a skill library folder first.".into());
+    }
+    plans().lock().unwrap_or_else(|e| e.into_inner()).clear();
+    let mut cache = manager::SourceCache::default();
+    manager::load_source(settings_now, &mut cache, false, progress)?;
+    let mut response = UpdatesResponse {
+        plans: Vec::new(),
+        problems: Vec::new(),
+    };
+    let mut destinations = std::collections::HashSet::new();
+    for harness in harnesses {
+        let label = settings::harness_label(settings_now, harness).unwrap_or(harness);
+        let tagged = |mut event: manager::ScanProgress| {
+            event.harness = Some(label.to_string());
+            progress(event)
+        };
+        let scan = match manager::compare_harness(settings_now, harness, &cache, &tagged) {
+            Ok(scan) => scan,
+            Err(error) => {
+                response.problems.push(format!("{label}: {error}"));
+                continue;
+            }
+        };
+        // Harnesses can share a folder; its skills must be replaced only once.
+        if !destinations.insert(manager::path_key_for_ops(&scan.resolved_destination_path)) {
+            continue;
+        }
+        let mut selected = Vec::new();
+        for row in &scan.skills {
+            if row.eligible_actions.iter().any(|action| action == "update") {
+                selected.push(row.folder_name.clone());
+            } else if let (Some(_), Some(error)) = (&row.destination_path, &row.error) {
+                response
+                    .problems
+                    .push(format!("{label}: {} skipped: {error}", row.folder_name));
+            }
+        }
+        if selected.is_empty() {
+            continue;
+        }
+        match plan_operation(
+            settings_now,
+            baseline(&scan),
+            OperationAction::Update,
+            &selected,
+        ) {
+            Ok(plan) => response.plans.push(plan),
+            Err(error) => response.problems.push(format!("{label}: {error}")),
+        }
+    }
+    Ok(response)
+}
+
+fn plan_operation(
+    settings_now: &Settings,
+    baseline: ScanBaseline,
+    action: OperationAction,
+    selected: &[String],
+) -> Result<PrepareResponse, String> {
+    let harness = baseline.harness;
     let destination = settings::configured_destination(settings_now, &harness)
         .map(Path::to_path_buf)
         .ok_or_else(|| "No destination is configured for this harness.".to_string())?;
@@ -338,12 +424,11 @@ pub fn prepare_operation(
         })
         .collect();
     let token = new_token();
-    plans().lock().unwrap_or_else(|e| e.into_inner()).clear();
     plans().lock().unwrap_or_else(|e| e.into_inner()).insert(
         token.clone(),
         ManagePlan {
             action,
-            harness,
+            harness: harness.clone(),
             destination_resolved,
             source_parent,
             items: eligible.clone(),
@@ -351,6 +436,7 @@ pub fn prepare_operation(
         },
     );
     Ok(PrepareResponse {
+        harness,
         token,
         action,
         eligible: eligible
@@ -962,6 +1048,82 @@ mod tests {
         assert!(acquire().is_err());
         drop(held);
         assert!(acquire().is_ok());
+    }
+
+    #[test]
+    fn prepare_updates_touches_only_outdated_installed_skills_once_per_destination() {
+        let _guard = test_lock();
+        let temp = tempfile::tempdir().unwrap();
+        let source = temp.path().join("source");
+        for name in ["Old", "Same", "Missing", "Broken"] {
+            skill(&source, name, b"new");
+        }
+        file(&source.join("Broken/SKILL.md"), b"\xff");
+        let first = temp.path().join("first");
+        let second = temp.path().join("second");
+        for destination in [&first, &second] {
+            skill(destination, "Old", b"old");
+            skill(destination, "Same", b"new");
+            skill(destination, "Only", b"mine");
+        }
+        skill(&first, "Broken", b"old");
+        let settings = Settings {
+            source: Some(source),
+            destinations: [
+                ("codex".into(), first.clone()),
+                ("claude".into(), first.clone()),
+                ("cursor".into(), second.clone()),
+                ("grok".into(), temp.path().join("absent")),
+            ]
+            .into(),
+            ..Settings::default()
+        };
+        let harnesses: Vec<Harness> = ["codex", "claude", "cursor", "grok", "open_code"]
+            .map(String::from)
+            .into();
+        let scan = manager::scan(&settings, "codex").unwrap();
+        record_scan(&scan, begin_scan());
+
+        let prepared = prepare_updates(&settings, &harnesses, &|_| {}).unwrap();
+        let planned: Vec<_> = prepared
+            .plans
+            .iter()
+            .map(|plan| (plan.harness.as_str(), plan.eligible.len()))
+            .collect();
+        assert_eq!(planned, [("codex", 1), ("cursor", 1)]);
+        assert_eq!(prepared.problems.len(), 2, "{:?}", prepared.problems);
+        assert!(prepared.problems[0].starts_with("Codex: Broken skipped"));
+        assert!(prepared.problems[1].starts_with("OpenCode: "));
+
+        for plan in &prepared.plans {
+            execute_operation(
+                &plan.token,
+                &settings,
+                false,
+                |path| fs::remove_dir_all(path).map_err(|error| error.to_string()),
+                |event| assert_ne!(event.success, Some(false), "{:?}", event.message),
+            )
+            .unwrap();
+        }
+        for destination in [&first, &second] {
+            assert_eq!(
+                fs::read(destination.join("Old/.hidden/nested.txt")).unwrap(),
+                b"new"
+            );
+            assert!(destination.join("Only").is_dir());
+            assert!(!destination.join("Missing").exists());
+        }
+        assert!(!temp.path().join("absent").exists());
+
+        // The comparison already on screen stays usable after a cancelled preparation.
+        prepare_operation(
+            &settings,
+            "codex".into(),
+            &scan.revision,
+            OperationAction::Install,
+            &["Missing".into()],
+        )
+        .unwrap();
     }
 
     #[test]

@@ -171,6 +171,10 @@ Select **Different** skills and click **Update**, then review **Confirm update**
 
 ![Update confirmation explaining whole-folder replacement and system trash recovery](docs/screenshots/update.png)
 
+To update every harness at once, click **Update installed…** beside the library path. The app compares all visible harnesses and shows one confirmation listing the outdated skills in each. It never installs a skill that a harness does not already have, and leaves **Installed only** skills alone.
+
+If the library is inside a Git repository, **Git pull** appears beside it. Use it first to fetch new versions. It pulls the whole repository, only fast-forwards, and refuses when that would lose local work. It needs Git installed and uses your existing Git credentials. It does not update any harness by itself.
+
 ### 5. Uninstall installed skills
 
 Select installed skills, including **Installed only**, and click **Uninstall**. Verify the destination and names before **Confirm uninstall**. The complete folders move to the system trash. If recycling fails, the affected operation fails without a permanent-delete fallback. Restore manually through the operating system's trash interface when available; the operating system controls retention.

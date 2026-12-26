@@ -247,6 +247,8 @@ footer { flex-shrink: 0; display: flex; justify-content: space-between; padding:
 .dialog-warning, .dialog-skipped { margin-top: 14px; padding: 11px 12px; border: 1px solid color-mix(in srgb, var(--amber) 25%, transparent); border-radius: 8px; color: var(--amber); font-size: 13px; line-height: 1.5; }
 .dialog-warning p, .dialog-skipped p { margin: 5px 0 0; overflow-wrap: anywhere; }
 .install-list { max-height: 180px; overflow: auto; margin: 15px 0; padding: 0; list-style: none; }
+.plan-heading { margin: 18px 0 4px; font-size: 14px; font-weight: 650; }
+.plan-heading + code { font-size: 12px; overflow-wrap: anywhere; color: var(--muted); }
 .install-list li { display: grid; gap: 5px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
 .install-list small { color: var(--muted); overflow-wrap: anywhere; }
 .install-list code { color: var(--accent); }

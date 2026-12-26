@@ -19,9 +19,11 @@
     saveSettings,
     openHarnessFolder,
     openSourceFolder,
+    pullSource,
     scanSkills,
     scanOverview,
     prepareOperation,
+    prepareUpdates,
     executeOperation,
     checkForUpdate,
     installUpdate,
@@ -48,6 +50,8 @@
   let updateError = ''
   let settings: Settings = { source: null, destinations: {}, custom_harnesses: {}, theme: 'dark', check_updates: true }
   let settingsFile = ''
+  let sourceVersioned = false
+  let busyLabel = ''
   let settingsError = ''
   let loadError = ''
   let dialogError = ''
@@ -90,8 +94,10 @@
   function acceptScanProgress(sequence: number, event: ScanProgress) {
     if (sequence === scanSequence && loading) scanProgress = event
   }
-  let preparedInstall: PrepareResponse | null = null
-  let preparedFolder: string | null = null
+  let preparedPlans: PrepareResponse[] = []
+  let preparedProblems: string[] = []
+  // null clears the whole selection after the operation.
+  let preparedFolders: string[] | null = null
   let acknowledgeLinks = false
   let installDialog: HTMLDialogElement
   let addDialog: HTMLDialogElement
@@ -183,7 +189,7 @@
     }
     return counts
   }
-  $: controlsDisabled = loading || choosing || saving || operationPreparing || operationRunning || overviewRunning || updateInstalling
+  $: controlsDisabled = loading || choosing || saving || operationPreparing || operationRunning || overviewRunning || updateInstalling || !!busyLabel
 
   function markOverviewOutdated() { if (overview) overviewOutdated = true }
 
@@ -336,6 +342,7 @@
   function applySettingsResponse(response: Awaited<ReturnType<typeof loadSettings>>, preferred: Harness | null = activeHarness) {
     settings = response.settings
     settingsFile = response.settingsFile
+    sourceVersioned = response.sourceVersioned
     settingsError = response.error ?? ''
     harnesses = response.harnesses.filter((harness) => harness.visible)
     for (const descriptor of response.harnesses) {
@@ -413,6 +420,42 @@
       await openSourceFolder()
     } catch (error) {
       loadError = String(error)
+    }
+  }
+
+  async function pullLibrary() {
+    if (!settings.source || controlsDisabled) return
+    busyLabel = 'Pulling skill library changes'
+    loadError = ''
+    copyStatus = ''
+    try {
+      const message = await pullSource()
+      markOverviewOutdated()
+      await refresh()
+      copyStatus = message
+    } catch (error) {
+      loadError = String(error)
+    } finally {
+      busyLabel = ''
+    }
+  }
+
+  async function updateInstalled() {
+    if (!settings.source || controlsDisabled) return
+    busyLabel = 'Checking installed skills'
+    scanProgress = null
+    loadError = ''
+    copyStatus = ''
+    try {
+      const { plans, problems } = await prepareUpdates((event) => { if (busyLabel) scanProgress = event })
+      if (plans.length) showOperation(plans, problems, [])
+      else if (problems.length) loadError = `No skills can be updated. ${problems.join(' ')}`
+      else copyStatus = 'All installed skills match the skill library.'
+    } catch (error) {
+      loadError = String(error)
+    } finally {
+      busyLabel = ''
+      scanProgress = null
     }
   }
 
@@ -578,22 +621,15 @@
   }
 
   function prepareFocused(action: OperationAction) {
-    if (focusedSkill?.eligibleActions.includes(action)) return prepare(action, [focusedSkill.folderName], focusedSkill.folderName)
+    if (focusedSkill?.eligibleActions.includes(action)) return prepare(action, [focusedSkill.folderName], [focusedSkill.folderName])
   }
 
-  async function prepare(action: OperationAction, selected: string[], single: string | null) {
+  async function prepare(action: OperationAction, selected: string[], folders: string[] | null) {
     if (!activeHarness || !scan || stale || loading || controlsDisabled) return
     operationPreparing = true
     operationError = ''
     try {
-      preparedInstall = await prepareOperation(action, activeHarness, scan.revision, selected)
-      preparedFolder = single
-      acknowledgeLinks = false
-      operationSequence++
-      operationEvents = []
-      latestOperationProgress = null
-      operationStarted = false
-      installDialog.showModal()
+      showOperation([await prepareOperation(action, activeHarness, scan.revision, selected)], [], folders)
     } catch (error) {
       loadError = String(error)
     } finally {
@@ -601,28 +637,49 @@
     }
   }
 
+  function showOperation(plans: PrepareResponse[], problems: string[], folders: string[] | null) {
+    preparedPlans = plans
+    preparedProblems = problems
+    preparedFolders = folders
+    acknowledgeLinks = false
+    operationSequence++
+    operationError = ''
+    operationEvents = []
+    latestOperationProgress = null
+    operationStarted = false
+    installDialog.showModal()
+  }
+
   async function runOperation() {
-    if (!activeHarness || !preparedInstall || operationRunning) return
-    if (preparedInstall.eligible.some((skill) => skill.linkWarnings.length) && !acknowledgeLinks) return
+    if (!activeHarness || !preparedPlans.length || operationRunning) return
+    if (preparedPlans.some((plan) => plan.eligible.some((skill) => skill.linkWarnings.length)) && !acknowledgeLinks) return
     operationRunning = true
     operationError = ''
     operationEvents = []
     latestOperationProgress = null
     operationStarted = true
     const sequence = ++operationSequence
+    const several = preparedPlans.length > 1
     try {
-      await executeOperation(preparedInstall.token, acknowledgeLinks, (event) => {
-        if (sequence !== operationSequence) return
-        operationEvents = [...operationEvents, event]
-        if (event.kind === 'progress') latestOperationProgress = event
-      })
-      if (preparedFolder === null) selections[activeHarness] = []
-      else if (operationEvents.some((event) => event.kind === 'result' && event.success === true && event.folderName === preparedFolder)) {
-        const done = preparedFolder
-        selections[activeHarness] = selectionsFor(activeHarness).filter((name) => name !== done)
+      for (const plan of preparedPlans) {
+        try {
+          await executeOperation(plan.token, acknowledgeLinks, (event) => {
+            if (sequence !== operationSequence) return
+            if (several) event.harness = plan.harness
+            operationEvents = [...operationEvents, event]
+            if (event.kind === 'progress') latestOperationProgress = event
+          })
+        } catch (error) {
+          // One harness failing must not hide or stop the others.
+          operationError = [operationError, several ? `${labelFor(plan.harness)}: ${error}` : String(error)].filter(Boolean).join(' ')
+        }
       }
-    } catch (error) {
-      operationError = String(error)
+      if (preparedFolders === null) {
+        if (!operationError) selections[activeHarness] = []
+      } else {
+        const done = preparedFolders.filter((name) => operationEvents.some((event) => event.kind === 'result' && event.success === true && event.folderName === name))
+        selections[activeHarness] = selectionsFor(activeHarness).filter((name) => !done.includes(name))
+      }
     } finally {
       markOverviewOutdated()
       await refreshAfterOperation()
@@ -663,7 +720,7 @@
 
   function closeInstallDialog() {
     if (!operationRunning && installDialog?.open) installDialog.close()
-    if (!operationRunning) preparedInstall = null
+    if (!operationRunning) preparedPlans = []
   }
   import Icon from './components/Icon.svelte'
 </script>
@@ -675,7 +732,7 @@
 
 <div class="app-shell">
   <TopBar theme={settings.theme} disabled={controlsDisabled} onToggleTheme={toggleTheme}>
-    <SourceToolbar source={settings.source} disabled={controlsDisabled} onCopy={() => copyPath(settings.source, 'Source path')} onChoose={chooseSource} onEnterPath={() => enterPath('source')} onOpen={openSource} />
+    <SourceToolbar source={settings.source} disabled={controlsDisabled} onCopy={() => copyPath(settings.source, 'Source path')} onChoose={chooseSource} onEnterPath={() => enterPath('source')} onOpen={openSource} versioned={sourceVersioned} onPull={pullLibrary} onUpdateInstalled={updateInstalled} />
   </TopBar>
 
   <main id="main">
@@ -684,10 +741,10 @@
       <div class="notice notice-update" role="status"><span>Version {update.version} is available.</span><button class="button button-secondary" type="button" onclick={() => openUpdates(false)} disabled={controlsDisabled}>Review update</button></div>
     {/if}
     <p class="copy-status" role="status">{copyStatus}</p>
-    {#if loading || overviewRunning}
+    {#if loading || overviewRunning || busyLabel}
       <div class="scan-progress" role="status" aria-live="polite">
         {#if !scanProgress || scanProgress.total === null}<span class="spinner" aria-hidden="true"></span>{/if}
-        <span>{scanProgress?.harness ? `${scanProgress.harness}: ` : ''}{scanProgress ? stageLabels[scanProgress.stage] : overviewRunning ? 'Starting overview' : 'Starting scan'}{scanProgress?.total !== null && scanProgress ? ` (${scanProgress.completed}/${scanProgress.total})` : '…'}{scanProgress?.reusedSource ? ' — cached source reused' : ''}</span>
+        <span>{scanProgress?.harness ? `${scanProgress.harness}: ` : ''}{scanProgress ? stageLabels[scanProgress.stage] : busyLabel ? busyLabel : overviewRunning ? 'Starting overview' : 'Starting scan'}{scanProgress?.total !== null && scanProgress ? ` (${scanProgress.completed}/${scanProgress.total})` : '…'}{scanProgress?.reusedSource ? ' — cached source reused' : ''}</span>
       </div>
     {/if}
     <section class="workspace" aria-label="Harness comparison">
@@ -721,6 +778,6 @@
   <PathDialog bind:dialog={pathDialog} kind={pathKind} bind:value={pathValue} bind:error={dialogError} {saving} disabled={controlsDisabled} onSave={savePath} />
   <AddHarnessDialog bind:dialog={addDialog} bind:name={addName} bind:destination={addDestination} bind:error={dialogError} busy={saving || choosing} disabled={controlsDisabled} onChooseFolder={chooseCustomFolder} onAdd={addHarness} />
   <ManageHarnessDialog bind:dialog={manageDialog} label={activeDescriptor?.label} bind:name={renameValue} bind:confirmRemoving bind:error={dialogError} {saving} disabled={controlsDisabled} onRename={renameHarness} onRemove={removeHarness} />
-  <OperationDialog bind:dialog={installDialog} bind:prepared={preparedInstall} bind:acknowledgeLinks events={operationEvents} latestProgress={latestOperationProgress} started={operationStarted} running={operationRunning} error={operationError} onRun={runOperation} onClose={closeInstallDialog} />
+  <OperationDialog bind:dialog={installDialog} bind:plans={preparedPlans} problems={preparedProblems} {labelFor} {activeHarness} bind:acknowledgeLinks events={operationEvents} latestProgress={latestOperationProgress} started={operationStarted} running={operationRunning} error={operationError} onRun={runOperation} onClose={closeInstallDialog} />
   <UpdateDialog bind:dialog={updateDialog} {update} checking={updateChecking} installing={updateInstalling} progress={updateProgress} error={updateError} automatic={settings.check_updates} disabled={controlsDisabled} onInstall={runUpdate} onAutomatic={setAutomaticUpdates} />
 </div>

@@ -10,6 +10,7 @@ A Tauri desktop app for Windows x64 and Ubuntu 22.04 x64 that compares, installs
 - `src-tauri/src/lib.rs`: Tauri command wrappers.
 - `src-tauri/src/manager.rs`: discovery, whole-tree comparison, source cache, and overview.
 - `src-tauri/src/operations.rs`: scan baselines, confirmation tokens, staging, and recycling.
+- `src-tauri/src/git.rs`: Git detection and pull for the skill library.
 - `src-tauri/src/settings.rs`: harness registry, default paths, and saved settings.
 - `src-tauri/src/updates.rs`: application updates; `scripts/prepare-release.mjs` verifies and prepares release files.
 - `docs/specs/`: approved designs. The newest one wins where they conflict.
@@ -27,6 +28,8 @@ Skill operations ([v1 design](specs/2026-10-01-ai-skill-manager-design.md)):
 - Reuse the source snapshot only when switching harnesses; always rescan the destination.
 - Hidden selections stay in the operation and must be disclosed, never silently dropped.
 - The overview is read-only: it never records a baseline or authorizes an operation.
+- "Update installed…" covers every visible harness with one confirmation, at the user's request. It never installs a missing skill, plans a shared destination once, and reports what it leaves out.
+- "Git pull" shows only when the library is inside a Git work tree and runs only on a click. It is fast-forward only, never discards local work, and never updates a harness by itself.
 - On Linux, compare and preserve file permission bits; directory modes, ownership, ACLs, and xattrs are out of scope.
 
 Harnesses and discovery:
@@ -60,12 +63,15 @@ Updates and releases ([updates design](specs/2026-12-21-app-updates-design.md)):
 
 Version 0.5.0 is [published](https://github.com/Thiagojm/ai-skill-manager-rs/releases/tag/v0.5.0). On December 25, 2026 the user updated an installed 0.4.0 to it from inside the app on Windows, the first real update between two signed releases. The user also validated the compact layout and the folder picker on Windows, and the layout and the home-folder self-update on their Omarchy (Arch-based) machine, where they run a local copy from `~/.local/bin`; it is not a supported platform.
 
+"Git pull" and "Update installed…" are implemented but not released. Automated tests and a mocked browser check at 920x620 passed on Windows, and on 2026-12-26 the user reported that both work in the native Windows app. Scan workers now take skills from a shared queue instead of fixed blocks; in the user's development build a warm Codex scan went from about 92 ms to 65 ms.
+
 ## Next
 
 1. When the user has access to Ubuntu 22.04 again (deferred on December 25, 2026), they test a real update from 0.4.0 to 0.5.0, including the password dialog, and the portal folder picker, which replaced GTK.
 2. The user tests the portal folder picker on Omarchy.
 
 Pending user tests:
+- "Git pull" on a library that needs credentials, and both new features on Linux.
 - Grok Build harnesses and the hiding of folders without `SKILL.md`, in the desktop app.
 - Windows symbolic links, volumes without a Recycle Bin, and manual restore from Explorer.
 - Ubuntu 24.04, when an environment is available.

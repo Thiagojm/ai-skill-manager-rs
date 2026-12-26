@@ -69,6 +69,7 @@ pub struct SettingsResponse {
     pub settings_file: PathBuf,
     pub error: Option<String>,
     pub harnesses: Vec<HarnessDescriptor>,
+    pub source_versioned: bool,
 }
 
 pub fn defaults() -> Settings {
@@ -219,12 +220,17 @@ pub fn load(app: &AppHandle) -> SettingsResponse {
                 settings,
                 settings_file: PathBuf::new(),
                 error: Some(error),
+                source_versioned: false,
             };
         }
     };
     let (settings, error) = load_file(&file);
     let harnesses = harness_descriptors(&settings, &configuration_roots());
     SettingsResponse {
+        source_versioned: settings
+            .source
+            .as_deref()
+            .is_some_and(crate::git::is_versioned),
         settings,
         settings_file: file,
         error,

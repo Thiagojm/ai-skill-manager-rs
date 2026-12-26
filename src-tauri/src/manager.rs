@@ -90,7 +90,7 @@ pub struct ScanProgress {
     pub harness: Option<String>,
 }
 
-type ProgressSink<'a> = dyn Fn(ScanProgress) + Sync + 'a;
+pub(crate) type ProgressSink<'a> = dyn Fn(ScanProgress) + Sync + 'a;
 
 fn report(
     progress: &ProgressSink<'_>,
@@ -164,31 +164,32 @@ fn inventory_batch_progress(
     let completed = Mutex::new(0);
     report(progress, stage, 0, Some(total), false);
     let workers = std::thread::available_parallelism().map_or(1, |n| n.get().min(4));
-    let chunk_size = paths.len().div_ceil(workers).max(1);
+    // A shared queue keeps workers busy when a few skills are much larger than the rest.
+    let queue = Mutex::new(paths.into_iter());
     std::thread::scope(|scope| {
-        let handles: Vec<_> = paths
-            .chunks(chunk_size)
-            .map(|chunk| {
-                let completed = &completed;
-                scope.spawn(move || {
-                    chunk
-                        .iter()
-                        .map(|path| {
-                            let started = std::time::Instant::now();
-                            let tree = inventory(path);
-                            eprintln!(
-                                "Skill inventory {}: {:?}",
-                                path.display(),
-                                started.elapsed()
-                            );
-                            {
-                                let mut count = completed.lock().unwrap_or_else(|e| e.into_inner());
-                                *count += 1;
-                                report(progress, stage, *count, Some(total), false);
-                            }
-                            (path.clone(), tree)
-                        })
-                        .collect::<Vec<_>>()
+        let handles: Vec<_> = (0..workers.min(total))
+            .map(|_| {
+                scope.spawn(|| {
+                    let mut trees = Vec::new();
+                    loop {
+                        // Taken in its own statement so the lock is released before reading.
+                        let next = queue.lock().unwrap_or_else(|e| e.into_inner()).next();
+                        let Some(path) = next else { break };
+                        let started = std::time::Instant::now();
+                        let tree = inventory(&path);
+                        eprintln!(
+                            "Skill inventory {}: {:?}",
+                            path.display(),
+                            started.elapsed()
+                        );
+                        {
+                            let mut count = completed.lock().unwrap_or_else(|e| e.into_inner());
+                            *count += 1;
+                            report(progress, stage, *count, Some(total), false);
+                        }
+                        trees.push((path, tree));
+                    }
+                    trees
                 })
             })
             .collect();
@@ -320,7 +321,7 @@ pub(crate) fn scan_overview(
     })
 }
 
-fn load_source(
+pub(crate) fn load_source(
     settings: &Settings,
     cache: &mut SourceCache,
     reuse_source: bool,
@@ -373,7 +374,7 @@ fn load_source(
 
 /// Compares one harness against an already loaded source snapshot. The revision is left
 /// empty; only `scan_cached_progress` issues one.
-fn compare_harness(
+pub(crate) fn compare_harness(
     settings: &Settings,
     harness: &str,
     cache: &SourceCache,
