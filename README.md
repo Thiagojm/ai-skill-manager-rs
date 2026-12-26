@@ -90,7 +90,7 @@ Run inside the download directory:
 
 ```bash
 sha256sum --ignore-missing -c SHA256SUMS.txt
-sudo apt install './AI.Skill.Manager_0.5.0_amd64.deb'
+sudo apt install './AI.Skill.Manager_0.6.0_amd64.deb'
 ```
 
 Launch **AI Skill Manager** from your application menu. APT installs the declared runtime dependencies, including `xdg-utils` and `xdg-desktop-portal`. The release includes both the Windows installer and Ubuntu package.

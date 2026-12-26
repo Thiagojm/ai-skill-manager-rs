@@ -1,6 +1,6 @@
 [package]
 name = "ai-skill-manager"
-version = "0.5.0"
+version = "0.6.0"
 description = "Compare local AI coding skills"
 authors = ["Thiagojm"]
 license = "MIT"
