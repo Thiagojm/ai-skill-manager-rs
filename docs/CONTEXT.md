@@ -2,7 +2,7 @@
 
 ## What it is
 
-A Tauri desktop app for Windows x64 and Ubuntu 22.04 x64 that compares, installs, updates, and uninstalls whole local skill folders across AI coding tools ("harnesses"). Version 0.5.0 is the latest published release.
+A Tauri desktop app for Windows x64 and Ubuntu 22.04 x64 that compares, installs, updates, and uninstalls whole local skill folders across AI coding tools ("harnesses"). Version 0.6.0 is the latest published release.
 
 ## Map
 
@@ -61,9 +61,9 @@ Updates and releases ([updates design](specs/2026-12-21-app-updates-design.md)):
 
 ## Where we are
 
-Version 0.5.0 is [published](https://github.com/Thiagojm/ai-skill-manager-rs/releases/tag/v0.5.0). On December 25, 2026 the user updated an installed 0.4.0 to it from inside the app on Windows, the first real update between two signed releases. The user also validated the compact layout and the folder picker on Windows, and the layout and the home-folder self-update on their Omarchy (Arch-based) machine, where they run a local copy from `~/.local/bin`; it is not a supported platform.
+Version 0.6.0 is [published](https://github.com/Thiagojm/ai-skill-manager-rs/releases/tag/v0.6.0). On December 25, 2026 the user updated an installed 0.4.0 to 0.5.0 from inside the app on Windows, the first real update between two signed releases. The user also validated the compact layout and the folder picker on Windows, and the layout and the home-folder self-update on their Omarchy (Arch-based) machine, where they run a local copy from `~/.local/bin`; it is not a supported platform.
 
-"Git pull" and "Update installed…" are implemented but not released. On December 26, 2026 the user reported that both work in the native Windows app.
+It adds "Git pull" and "Update installed…". On December 26, 2026 the user reported that both work in the native Windows app, in a development build.
 
 ## Next
 
