@@ -63,11 +63,11 @@ Updates and releases ([updates design](specs/2026-12-21-app-updates-design.md)):
 
 Version 0.5.0 is [published](https://github.com/Thiagojm/ai-skill-manager-rs/releases/tag/v0.5.0). On December 25, 2026 the user updated an installed 0.4.0 to it from inside the app on Windows, the first real update between two signed releases. The user also validated the compact layout and the folder picker on Windows, and the layout and the home-folder self-update on their Omarchy (Arch-based) machine, where they run a local copy from `~/.local/bin`; it is not a supported platform.
 
-"Git pull" and "Update installed…" are implemented but not released. Automated tests and a mocked browser check at 920x620 passed on Windows, and on 2026-12-26 the user reported that both work in the native Windows app. Scan workers now take skills from a shared queue instead of fixed blocks; in the user's development build a warm Codex scan went from about 92 ms to 65 ms.
+"Git pull" and "Update installed…" are implemented but not released. On December 26, 2026 the user reported that both work in the native Windows app.
 
 ## Next
 
-1. When the user has access to Ubuntu 22.04 again (deferred on December 25, 2026), they test a real update from 0.4.0 to 0.5.0, including the password dialog, and the portal folder picker, which replaced GTK.
+1. When the user has access to Ubuntu 22.04 again (deferred on December 25, 2026), they test a real update from an older installed version to the latest release, including the password dialog, and the portal folder picker, which replaced GTK.
 2. The user tests the portal folder picker on Omarchy.
 
 Pending user tests:

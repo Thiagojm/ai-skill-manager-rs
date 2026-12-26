@@ -12,7 +12,7 @@
 
 A desktop application for Windows x64 and Ubuntu 22.04 x64 to discover, compare, install, update, and manage local AI skills across your coding assistants.
 
-Windows and Ubuntu compilation and automated tests pass in GitHub Actions. The user reported that all [native acceptance tests](docs/ubuntu-native-validation.md) passed on Ubuntu 22.04. Ubuntu 24.04 and other Linux distributions remain unvalidated.
+Windows and Ubuntu compilation and automated tests pass in GitHub Actions. The [native acceptance checklist](docs/ubuntu-native-validation.md) was completed by hand on Ubuntu 22.04 for an earlier version. Ubuntu 24.04 and other Linux distributions remain unvalidated.
 
 Managing skills across multiple AI tools usually means manual folder copying, guessing which version is installed where, and risking accidental overwrites. **AI Skill Manager** solves this with a centralized, visual dashboard designed for seamless multi-agent skill maintenance.
 
@@ -26,6 +26,7 @@ Managing skills across multiple AI tools usually means manual folder copying, gu
   - **Verified Staging**: Prepares and validates replacements before changing the installed folder. If placement fails after recycling, the app reports recovery paths.
   - **System Trash Integration**: Uninstalled or replaced folders move to the Windows Recycle Bin or Ubuntu system trash. Recycling failures abort the affected operation without a permanent-delete fallback. Restore manually; the operating system controls retention.
   - **Link Protection**: Safeguards directory junctions and symbolic links without mutating external targets.
+- 🔄 **Update Everywhere**: **Update installed…** refreshes outdated skills in every visible harness with one confirmation, without installing anything new. **Git pull** fetches new versions first when the library is in a Git repository.
 - ⚡ **Parallel Scanning**: Up to four inventory workers and an in-memory source snapshot reduce repeated work when switching harnesses. Use **Refresh** after changing source files externally.
 - 🎨 **Modern & Accessible UI**: Clean dark and light modes with WCAG AA contrast, instant name and description search, adaptive harness navigation, status filters, batch and single-skill actions, and keyboard controls.
 - 🗺️ **Cross-Harness Overview**: A read-only matrix shows every skill's status across all visible harnesses, with per-harness counts in the sidebar.
@@ -66,10 +67,10 @@ When scanning your source folder against an agent's destination, each skill is c
 
 | Status | Meaning | Available Actions |
 | :--- | :--- | :--- |
-| 🟡 **Missing** | Present in source, not yet installed in the agent destination. | **Install** |
+| 🔵 **Missing** | Present in source, not yet installed in the agent destination. | **Install** |
 | 🟢 **Identical** | Complete trees, file contents, and compared permissions match. | **Uninstall** |
-| 🔵 **Different** | Exists in both locations, but contents, entry types, or Linux file permissions differ. | **Update** (Clean Replacement), **Uninstall** |
-| ⚪ **Installed only** | Exists only in the agent destination (absent from source). | **Uninstall** |
+| 🟡 **Different** | Exists in both locations, but contents, entry types, or Linux file permissions differ. | **Update** (Clean Replacement), **Uninstall** |
+| 🟣 **Installed only** | Exists only in the agent destination (absent from source). | **Uninstall** |
 
 ---
 
@@ -155,7 +156,7 @@ Use **More → Enter path…** for the library or destination to type an absolut
 
 Use the harness sidebar in wide windows or the harness selector in smaller windows. Search by name or folder identity; **Ctrl+F** focuses search outside dialogs and other editors. Status buttons show full-scan counts, independent of search. **Select all** selects the visible rows. The bar below the list shows how many skills are selected and how many of those the filters hide; **Clear** clears all selections for the active harness, and **Clear hidden** clears only those outside the current filter. Hidden selections still participate in operation review.
 
-Click a skill name to inspect paths, metadata warnings, links and **Update destination differences**. The labels describe complete replacement with the source, including removal of destination-only entries. This does not preview Uninstall. Difference paths wrap in full; **Copy** copies the literal relative path. **Copy source path** and **Copy destination path** copy the configured parent paths, with inline success or failure feedback.
+Click a skill name to inspect paths, metadata warnings, links and **Update destination differences**. The labels describe complete replacement with the source, including removal of destination-only entries. This does not preview Uninstall. Difference paths wrap in full; **Copy** copies the literal relative path. **More → Copy path** copies the library or destination folder path, with inline success or failure feedback.
 
 Use the checkbox beside each skill to select it for an action; clicking its name only opens details. Selection is independent per harness. Only eligible actions are enabled: **Missing → Install**, **Different → Update**, and identifiable installed skills → **Uninstall**. Invalid sources and scan errors require reviewing the details; they cannot be installed or updated.
 
@@ -172,6 +173,8 @@ Select **Different** skills and click **Update**, then review **Confirm update**
 ![Update confirmation explaining whole-folder replacement and system trash recovery](docs/screenshots/update.png)
 
 To update every harness at once, click **Update installed…** beside the library path. The app compares all visible harnesses and shows one confirmation listing the outdated skills in each. It never installs a skill that a harness does not already have, and leaves **Installed only** skills alone.
+
+![Update confirmation listing the outdated skills of each harness](docs/screenshots/update-installed.png)
 
 If the library is inside a Git repository, **Git pull** appears beside it. Use it first to fetch new versions. It pulls the whole repository, only fast-forwards, and refuses when that would lose local work. It needs Git installed and uses your existing Git credentials. It does not update any harness by itself.
 
