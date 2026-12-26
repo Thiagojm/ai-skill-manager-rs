@@ -61,7 +61,7 @@ Updates and releases ([updates design](specs/2026-12-21-app-updates-design.md)):
 
 ## Where we are
 
-Version 0.6.0 is [published](https://github.com/Thiagojm/ai-skill-manager-rs/releases/tag/v0.6.0). On December 25, 2026 the user updated an installed 0.4.0 to 0.5.0 from inside the app on Windows, the first real update between two signed releases. The user also validated the compact layout and the folder picker on Windows, and the layout and the home-folder self-update on their Omarchy (Arch-based) machine, where they run a local copy from `~/.local/bin`; it is not a supported platform.
+Version 0.6.0 is [published](https://github.com/Thiagojm/ai-skill-manager-rs/releases/tag/v0.6.0). On December 26, 2026 the user updated their installed Windows copy to it from inside the app; the 0.4.0 to 0.5.0 update also worked. The user also validated the compact layout and the folder picker on Windows, and the layout and the home-folder self-update on their Omarchy (Arch-based) machine, where they run a local copy from `~/.local/bin`; it is not a supported platform.
 
 It adds "Git pull" and "Update installed…". On December 26, 2026 the user reported that both work in the native Windows app, in a development build.
 
