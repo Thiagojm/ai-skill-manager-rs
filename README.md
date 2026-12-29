@@ -95,7 +95,19 @@ sudo apt install './AI.Skill.Manager_0.6.0_amd64.deb'
 
 Launch **AI Skill Manager** from your application menu. APT installs the declared runtime dependencies, including `xdg-utils` and `xdg-desktop-portal`. The release includes both the Windows installer and Ubuntu package.
 
-### Option 3: Running from Source
+### Option 3: Omarchy (Arch-based) x64
+
+Releases after 0.6.0 include an installer. Run it in a terminal:
+
+```bash
+curl -fsSL https://github.com/Thiagojm/ai-skill-manager-rs/releases/latest/download/install-omarchy.sh | bash
+```
+
+To read it first, download `install-omarchy.sh` from the [latest release](https://github.com/Thiagojm/ai-skill-manager-rs/releases/latest) and run it with `bash install-omarchy.sh`.
+
+It checks the Ubuntu package against `SHA256SUMS.txt`, asks for your password to install `webkit2gtk-4.1` with pacman, and puts the program, menu entry and icons in `~/.local`. It marks the library as explicitly installed, so removing orphaned packages keeps it. Later versions arrive through the app's own updates, which replace only the program; run the installer again to repair the menu entry, icons or library. Omarchy is not an officially validated platform.
+
+### Option 4: Running from Source
 
 #### Prerequisites
 - **Node.js**: `24.x` or newer (with `npm 12+`)
@@ -135,7 +147,7 @@ Screenshots show the current interface in a browser with demonstration data and 
 
 ### 1. Choose your library and destination
 
-Click **Choose folder…** and select the parent folder containing your skills. Each immediate subfolder containing a `SKILL.md` is treated as one skill; folders without that file are ignored:
+Click **Choose folder…** (under **More** once a library is set) and select the parent folder containing your skills. Each immediate subfolder containing a `SKILL.md` is treated as one skill; folders without that file are ignored:
 
 ```text
 library/

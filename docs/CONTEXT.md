@@ -13,6 +13,7 @@ A Tauri desktop app for Windows x64 and Ubuntu 22.04 x64 that compares, installs
 - `src-tauri/src/git.rs`: Git detection and pull for the skill library.
 - `src-tauri/src/settings.rs`: harness registry, default paths, and saved settings.
 - `src-tauri/src/updates.rs`: application updates; `scripts/prepare-release.mjs` verifies and prepares release files.
+- `scripts/install-omarchy.sh`: first installation on Omarchy, published with each release; `scripts/install-omarchy.test.sh` tests it in a disposable home folder.
 - `docs/specs/`: approved designs. The newest one wins where they conflict.
 
 ## Decisions and constraints
@@ -47,6 +48,7 @@ Harnesses and discovery:
 Interface:
 - Keep Tailwind installed although no utility classes are used; the user chose to retain it.
 - The skill list is the app's main function: keep one line per skill and spend vertical space on the list before anything else.
+- Keep the top bar to one row from 480px up: "Choose folder…" is a button only while no library is set, then moves into "More".
 - Keep list and details side by side at 920x620 (the Windows minimum) and at half a screen, and text contrast at WCAG AA. Linux has no minimum size, because tiling window managers ignore it and clip the content.
 - On Linux, open folders through the desktop portal, not GTK in-process, at the user's request: tiling window managers tile the GTK dialog. Keep literal path entry, the only way in when no portal answers.
 
@@ -55,6 +57,8 @@ Updates and releases ([updates design](specs/2026-12-21-app-updates-design.md)):
 - The user alone holds the private signing key; losing it ends updates for installed copies.
 - On Ubuntu, install through `pkexec`, not the updater plugin's path, which can ask for the password itself.
 - A Linux copy in the home folder replaces its own program from the same signed `.deb`, unpacked with `bsdtar`, and keeps the old one as `<name>.previous`. Restart through Tauri's cached startup path; `/proc/self/exe` can follow the replaced file.
+- On Omarchy, install with a script into `~/.local`, not a pacman package: the app updates itself there without `apt-get`. Self-update replaces only the program, so a release that needs new system libraries, icons or menu entry must tell these users to run the script again.
+- The script marks `webkit2gtk-4.1` as explicitly installed; otherwise the orphan cleanup in `omarchy update` removes it and the app cannot start.
 - Only copies taken from a `.deb` can update; `--no-bundle` builds have no bundle type and refuse.
 - Packages runs manually and never publishes. Publish as the latest release, not a prerelease, with every file from the `release` artifact.
 - Do not claim support for Ubuntu 24.04 or other distributions; only 22.04 was validated.
@@ -65,10 +69,13 @@ Version 0.6.0 is [published](https://github.com/Thiagojm/ai-skill-manager-rs/rel
 
 It adds "Git pull" and "Update installed…". On December 26, 2026 the user reported that both work in the native Windows app, in a development build.
 
+Not released yet: the split-screen layout fix and the Omarchy installer, on the branch `fix/omarchy-install-and-split-layout`. Automated and mocked browser checks passed; the user has not tested them.
+
 ## Next
 
-1. When the user has access to Ubuntu 22.04 again (deferred on December 25, 2026), they test a real update from an older installed version to the latest release, including the password dialog, and the portal folder picker, which replaced GTK.
-2. The user tests the portal folder picker on Omarchy.
+1. The user tests the split-screen layout in the native app on Omarchy. Merging and releasing need their authorization; the installer's download command works only after that release.
+2. When the user has access to Ubuntu 22.04 again (deferred on December 25, 2026), they test a real update from an older installed version to the latest release, including the password dialog, and the portal folder picker, which replaced GTK.
+3. The user tests the portal folder picker on Omarchy.
 
 Pending user tests:
 - "Git pull" on a library that needs credentials, and both new features on Linux.

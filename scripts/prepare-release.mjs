@@ -55,6 +55,10 @@ for (const [artifact, target, suffix] of [
   platforms[target] = { signature, url: `${REPOSITORY}/releases/download/v${version}/${name}` }
   commits.add(fs.readFileSync(path.join(folder, 'SOURCE_COMMIT.txt'), 'utf8'))
 }
+const installer = 'install-omarchy.sh'
+const script = fs.readFileSync(path.join(root, 'scripts', installer))
+fs.writeFileSync(path.join(output, installer), script)
+sums.push(`${createHash('sha256').update(script).digest('hex')}  ${installer}\n`)
 assert.equal(commits.size, 1, 'Packages come from different commits')
 
 const changes = fs

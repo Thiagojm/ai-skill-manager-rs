@@ -30,10 +30,13 @@
   </div>
   <div class="destination-actions">
     {#if versioned}<button class="button button-secondary" type="button" title="Run git pull in the skill library" onclick={onPull} {disabled}>Git pull</button>{/if}
-    <button class="button button-secondary" type="button" title="Update outdated skills already installed in every harness" onclick={onUpdateInstalled} disabled={disabled || !source}>Update installed…</button>
-    <button class="button button-primary" type="button" onclick={onChoose} {disabled}>
-    <Icon name="plus" /> Choose folder…
-  </button><MoreMenu label="More skill library actions" items={[
+    {#if source}
+      <button class="button button-secondary" type="button" title="Update outdated skills already installed in every harness" onclick={onUpdateInstalled} {disabled}>Update installed…</button>
+    {:else}
+      <button class="button button-primary" type="button" onclick={onChoose} {disabled}><Icon name="plus" /> Choose folder…</button>
+    {/if}
+    <MoreMenu label="More skill library actions" items={[
+    ...(source ? [{ label: 'Choose folder…', disabled, onSelect: onChoose }] : []),
     { label: 'Enter path…', disabled, onSelect: onEnterPath },
     { label: 'Copy path', disabled: !source, onSelect: onCopy },
     { label: 'Open folder', disabled: disabled || !source, onSelect: onOpen },
