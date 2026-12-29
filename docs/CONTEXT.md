@@ -2,7 +2,7 @@
 
 ## What it is
 
-A Tauri desktop app for Windows x64 and Ubuntu 22.04 x64 that compares, installs, updates, and uninstalls whole local skill folders across AI coding tools ("harnesses"). Version 0.6.0 is the latest published release.
+A Tauri desktop app for Windows x64 and Ubuntu 22.04 x64 that compares, installs, updates, and uninstalls whole local skill folders across AI coding tools ("harnesses"). Version 0.6.1 is the latest published release.
 
 ## Map
 
@@ -65,15 +65,15 @@ Updates and releases ([updates design](specs/2026-12-21-app-updates-design.md)):
 
 ## Where we are
 
-Version 0.6.0 is [published](https://github.com/Thiagojm/ai-skill-manager-rs/releases/tag/v0.6.0). On December 26, 2026 the user updated their installed Windows copy to it from inside the app; the 0.4.0 to 0.5.0 update also worked. The user also validated the compact layout and the folder picker on Windows, and the layout and the home-folder self-update on their Omarchy (Arch-based) machine, where they run a local copy from `~/.local/bin`; it is not a supported platform.
+Version 0.6.1 is [published](https://github.com/Thiagojm/ai-skill-manager-rs/releases/tag/v0.6.1). On December 26, 2026 the user updated their installed Windows copy to 0.6.0 from inside the app; the 0.4.0 to 0.5.0 update also worked. The user also validated the compact layout and the folder picker on Windows, and the layout and the home-folder self-update on their Omarchy (Arch-based) machine, where they run a local copy from `~/.local/bin`; it is not a supported platform.
 
-It adds "Git pull" and "Update installed…". On December 26, 2026 the user reported that both work in the native Windows app, in a development build.
+Version 0.6.0 added "Git pull" and "Update installed…". On December 26, 2026 the user reported that both work in the native Windows app, in a development build.
 
-Version 0.6.1 is prepared on `main` but not published. It adds the split-screen layout fix and the Omarchy installer. On December 29, 2026 the user approved the layout in the native app on Omarchy. The installer passed only automated checks, with `sudo` and `pacman` faked.
+Version 0.6.1 adds the split-screen layout fix and the Omarchy installer. On December 29, 2026 the user approved the layout in the native app on Omarchy. The published installer command worked in a disposable home folder with `sudo` and `pacman` faked.
 
 ## Next
 
-1. Run Packages for 0.6.1 and publish it, each with the user's authorization. The installer's download command works only after that release; then test it with real `sudo` and `pacman`.
+1. The user updates their Omarchy copy to 0.6.1 from inside the app, tests the installer with real `sudo` and `pacman`, and checks the new top bar on Windows.
 2. When the user has access to Ubuntu 22.04 again (deferred on December 25, 2026), they test a real update from an older installed version to the latest release, including the password dialog, and the portal folder picker, which replaced GTK.
 3. The user tests the portal folder picker on Omarchy.
 
