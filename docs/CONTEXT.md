@@ -69,11 +69,11 @@ Version 0.6.0 is [published](https://github.com/Thiagojm/ai-skill-manager-rs/rel
 
 It adds "Git pull" and "Update installed…". On December 26, 2026 the user reported that both work in the native Windows app, in a development build.
 
-Not released yet: the split-screen layout fix and the Omarchy installer, on the branch `fix/omarchy-install-and-split-layout`. Automated and mocked browser checks passed; the user has not tested them.
+Not released yet: the split-screen layout fix and the Omarchy installer, on the branch `fix/omarchy-install-and-split-layout`. On December 29, 2026 the user approved the layout in the native app on Omarchy. The installer passed only automated checks, with `sudo` and `pacman` faked.
 
 ## Next
 
-1. The user tests the split-screen layout in the native app on Omarchy. Merging and releasing need their authorization; the installer's download command works only after that release.
+1. Merge the branch and release 0.6.1, each with the user's authorization. The installer's download command works only after that release; then test it with real `sudo` and `pacman`.
 2. When the user has access to Ubuntu 22.04 again (deferred on December 25, 2026), they test a real update from an older installed version to the latest release, including the password dialog, and the portal folder picker, which replaced GTK.
 3. The user tests the portal folder picker on Omarchy.
 
