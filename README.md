@@ -90,14 +90,14 @@ Run inside the download directory:
 
 ```bash
 sha256sum --ignore-missing -c SHA256SUMS.txt
-sudo apt install './AI.Skill.Manager_0.6.0_amd64.deb'
+sudo apt install './AI.Skill.Manager_0.6.1_amd64.deb'
 ```
 
 Launch **AI Skill Manager** from your application menu. APT installs the declared runtime dependencies, including `xdg-utils` and `xdg-desktop-portal`. The release includes both the Windows installer and Ubuntu package.
 
 ### Option 3: Omarchy (Arch-based) x64
 
-Releases after 0.6.0 include an installer. Run it in a terminal:
+Version 0.6.1 and later include an installer. Run it in a terminal:
 
 ```bash
 curl -fsSL https://github.com/Thiagojm/ai-skill-manager-rs/releases/latest/download/install-omarchy.sh | bash
