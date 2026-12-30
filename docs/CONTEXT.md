@@ -78,11 +78,11 @@ Version 0.6.0 added "Git pull" and "Update installed…". On December 26, 2026 t
 
 Version 0.6.1 adds the split-screen layout fix and the Omarchy installer. On December 29, 2026 the user approved the layout in the native app on Omarchy and updated their copy there from 0.6.0 to 0.6.1 from inside the app. The published installer command worked in a disposable home folder with `sudo` and `pacman` faked.
 
-Global rules editing and copying are implemented and unreleased. CI passed on Windows and Ubuntu 22.04, and the native Windows app passed a scripted run with a disposable home folder, including links and the real Recycle Bin. The user has not tested it, and the native Linux app is untested. State and test steps are in the [plan](plans/2026-12-30-global-rules-plan.md).
+Version 0.7.0 adds global rules editing and copying. CI passed on Windows and Ubuntu 22.04, and the native Windows app passed a scripted run with a disposable home folder, including links and the real Recycle Bin. On December 30, 2026 the user reported that everything worked in the native Windows app with their own files. The native Linux app is untested. State and test steps are in the [plan](plans/2026-12-30-global-rules-plan.md).
 
 ## Next
 
-1. The user tests global rules on Windows and Omarchy.
+1. The user tests global rules on Omarchy: saving, linked files, trash, and a tiled window.
 2. The user tests the Omarchy installer with real `sudo` and `pacman`, and checks the new top bar on Windows.
 3. When the user has access to Ubuntu 22.04 again (deferred on December 25, 2026), they test a real update from an older installed version to the latest release, including the password dialog, and the portal folder picker, which replaced GTK.
 4. The user tests the portal folder picker on Omarchy.

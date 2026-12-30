@@ -10,8 +10,9 @@ Implements the [approved design](../specs/2026-12-30-global-rules-design.md).
 - Native Windows app: a debug build with a separate identifier and a disposable home folder, driven by a script, passed saving, CRLF, refused outside changes, reload, a custom harness file, copying to all with one refusal, a linked file and folder, and settings after a restart. Previous versions reached the real Recycle Bin with the right text. The folder picker was not used.
 - Grok Build CLI: `grok inspect` lists `AGENTS.md` from its home folder as global instructions. Grok Build desktop 3.32.24 ignored that file in both of its windows, in real chats, while following a project `AGENTS.md`; the `cursor` default was removed, as the design allowed.
 - Deviations: the two dialogs are separate components, like the existing ones, and the Rules button stays visible at every width because it fits.
-- Blockers: none. User validation is pending; release is not authorized.
-- Next action: collect the user's test results.
+- User validation: accepted on Windows on December 30, 2026. Omarchy and Ubuntu 22.04 are pending.
+- Release: 0.7.0 authorized by the user on December 30, 2026.
+- Next action: collect the Omarchy test results.
 
 ## Goal and scope
 
