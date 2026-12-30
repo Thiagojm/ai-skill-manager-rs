@@ -2,7 +2,7 @@
 
 ## What it is
 
-A Tauri desktop app for Windows x64 and Ubuntu 22.04 x64 that compares, installs, updates, and uninstalls whole local skill folders across AI coding tools ("harnesses"). Version 0.6.1 is the latest published release.
+A Tauri desktop app for Windows x64 and Ubuntu 22.04 x64 that compares, installs, updates, and uninstalls whole local skill folders across AI coding tools ("harnesses"), and edits their global rules files. Version 0.6.1 is the latest published release.
 
 ## Map
 
@@ -10,6 +10,7 @@ A Tauri desktop app for Windows x64 and Ubuntu 22.04 x64 that compares, installs
 - `src-tauri/src/lib.rs`: Tauri command wrappers.
 - `src-tauri/src/manager.rs`: discovery, whole-tree comparison, source cache, and overview.
 - `src-tauri/src/operations.rs`: scan baselines, confirmation tokens, staging, and recycling.
+- `src-tauri/src/rules.rs`: reading, checking, and replacing global rules files.
 - `src-tauri/src/git.rs`: Git detection and pull for the skill library.
 - `src-tauri/src/settings.rs`: harness registry, default paths, and saved settings.
 - `src-tauri/src/updates.rs`: application updates; `scripts/prepare-release.mjs` verifies and prepares release files.
@@ -32,6 +33,12 @@ Skill operations ([v1 design](specs/2026-10-01-ai-skill-manager-design.md)):
 - "Update installed…" covers every visible harness with one confirmation, at the user's request. It never installs a missing skill, plans a shared destination once, and reports what it leaves out.
 - "Git pull" shows only when the library is inside a Git work tree and runs only on a click. It is fast-forward only, never discards local work, and never updates a harness by itself.
 - On Linux, compare and preserve file permission bits; directory modes, ownership, ACLs, and xattrs are out of scope.
+
+Global rules ([design](specs/2026-12-30-global-rules-design.md)):
+- Copying replaces the whole file, at the user's request; never merge or append. The previous version goes to the system trash first.
+- The webview sends the path and revision the user saw, only for comparison; Rust takes the path from settings. An outside change always refuses the save, so a draft keeps the revision it started from.
+- Never create configuration folders for a rules file. Follow a link and replace its target, because dotfile managers link these files.
+- `cursor` (Grok Build desktop) defaults to the CLI's `~/.grok/AGENTS.md`. This is inferred from the local installation, not documented; if the user's test disproves it, remove that default.
 
 Harnesses and discovery:
 - Rust owns filesystem access through narrow commands; the webview gets no general filesystem, shell, or updater permission.
@@ -71,11 +78,14 @@ Version 0.6.0 added "Git pull" and "Update installed…". On December 26, 2026 t
 
 Version 0.6.1 adds the split-screen layout fix and the Omarchy installer. On December 29, 2026 the user approved the layout in the native app on Omarchy and updated their copy there from 0.6.0 to 0.6.1 from inside the app. The published installer command worked in a disposable home folder with `sudo` and `pacman` faked.
 
+Global rules editing and copying are implemented and unreleased. Automated Rust tests and a mocked browser passed on Windows; the native app is untested. State and test steps are in the [plan](plans/2026-12-30-global-rules-plan.md).
+
 ## Next
 
-1. The user tests the Omarchy installer with real `sudo` and `pacman`, and checks the new top bar on Windows.
-2. When the user has access to Ubuntu 22.04 again (deferred on December 25, 2026), they test a real update from an older installed version to the latest release, including the password dialog, and the portal folder picker, which replaced GTK.
-3. The user tests the portal folder picker on Omarchy.
+1. The user tests global rules on Windows and Omarchy, including whether Grok Build desktop reads `~/.grok/AGENTS.md`.
+2. The user tests the Omarchy installer with real `sudo` and `pacman`, and checks the new top bar on Windows.
+3. When the user has access to Ubuntu 22.04 again (deferred on December 25, 2026), they test a real update from an older installed version to the latest release, including the password dialog, and the portal folder picker, which replaced GTK.
+4. The user tests the portal folder picker on Omarchy.
 
 Pending user tests:
 - "Git pull" on a library that needs credentials, and both new features on Linux.

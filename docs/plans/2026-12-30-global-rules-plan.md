@@ -5,10 +5,11 @@ Implements the [approved design](../specs/2026-12-30-global-rules-design.md).
 ## Execution state
 
 - Design: approved by the user on December 30, 2026.
-- Plan: written; implementation not authorized yet.
-- Execution mode: not chosen.
-- Completed: none. Blockers: none.
-- Next action: the user authorizes implementation or asks for a handoff.
+- Plan: implementation of the single phase authorized by the user on December 30, 2026.
+- Completed: all steps. Formatting, Clippy, Rust tests, type check, build, and the mocked browser passed on Windows. Linux-only tests run in CI after the push.
+- Deviations: the two dialogs are separate components, like the existing ones, and the Rules button stays visible at every width because it fits.
+- Blockers: none. User validation is pending; release is not authorized.
+- Next action: collect the user's test results.
 
 ## Goal and scope
 

@@ -482,16 +482,23 @@ pub fn execute_locked(
     acknowledge_links: bool,
     channel: Channel<OperationEvent>,
 ) -> Result<(), String> {
+    while_running(|| {
+        execute_operation(
+            token,
+            settings_now,
+            acknowledge_links,
+            recycle_to_system,
+            |event| {
+                let _ = channel.send(event);
+            },
+        )
+    })
+}
+
+/// Keeps the window open while files are being replaced.
+pub fn while_running<T>(action: impl FnOnce() -> T) -> T {
     RUNNING.store(true, Ordering::Release);
-    let result = execute_operation(
-        token,
-        settings_now,
-        acknowledge_links,
-        recycle_to_system,
-        |event| {
-            let _ = channel.send(event);
-        },
-    );
+    let result = action();
     RUNNING.store(false, Ordering::Release);
     result
 }
@@ -829,7 +836,7 @@ fn destination_is_absent(path: &Path) -> Result<(), String> {
     }
 }
 
-fn recycle_to_system(path: &Path) -> Result<(), String> {
+pub(crate) fn recycle_to_system(path: &Path) -> Result<(), String> {
     #[cfg(windows)]
     {
         use std::os::windows::ffi::OsStrExt;
@@ -966,7 +973,7 @@ fn new_token() -> String {
     )
 }
 
-fn new_stage_name() -> String {
+pub(crate) fn new_stage_name() -> String {
     format!(
         "{STAGING_PREFIX}{}-{:x}",
         std::process::id(),

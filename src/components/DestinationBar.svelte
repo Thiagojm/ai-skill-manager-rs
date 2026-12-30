@@ -14,6 +14,8 @@
   export let onOpen: () => void
   export let overviewShown: boolean
   export let onOverview: () => void
+  export let rulesShown: boolean
+  export let onRules: () => void
   import Icon from './Icon.svelte'
 </script>
 
@@ -34,6 +36,7 @@
   </div>
   <div class="destination-actions">
     <button class="button button-secondary" type="button" aria-pressed={overviewShown} onclick={onOverview} {disabled}>Overview</button>
+    <button class="button button-secondary" type="button" aria-pressed={rulesShown} title="Global rules of this harness" onclick={onRules} {disabled}>Rules</button>
     <MoreMenu label="More destination actions" items={[
       { label: 'Choose destination…', disabled, onSelect: onChoose },
       { label: 'Open folder', disabled, onSelect: onOpen },

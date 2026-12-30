@@ -48,10 +48,10 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 360px; min-height: 100vh; background: var(--bg); color: var(--text); }
-button, input, select { font: inherit; }
+button, input, select, textarea { font: inherit; }
 button { color: inherit; }
 button:disabled { cursor: default; opacity: .65; }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, .notice-region:focus-visible, .search-field:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, .notice-region:focus-visible, .search-field:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
 code { font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace; }
 small { font-size: 12px; }
 h1, h2, h3, p { margin-top: 0; }
@@ -162,6 +162,23 @@ footer { flex-shrink: 0; display: flex; justify-content: space-between; padding:
 .no-harness-state h2 { margin: 13px 0 6px; font-size: 15px; font-weight: 600; }
 .no-harness-state p { max-width: 330px; margin: 0 0 18px; color: var(--muted); font-size: 13px; line-height: 1.6; }
 .comparison-panel { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+
+/* Rules */
+.rules-pane { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 8px 12px 12px; }
+.rules-toolbar { flex-shrink: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.rules-file { flex: 1 1 240px; min-width: 0; display: flex; align-items: center; gap: 10px; }
+.rules-file h2 { flex-shrink: 0; margin: 0; font-size: 14px; font-weight: 650; }
+.rules-file code { min-width: 0; overflow: hidden; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.rules-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; }
+.rules-text { flex: 1; min-height: 80px; width: 100%; padding: 10px 12px; resize: none; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace; font-size: 13px; line-height: 1.5; }
+.rules-text:focus-visible { outline-offset: -1px; }
+.rules-text::placeholder { color: var(--faint); }
+.rules-choose { margin-top: 14px; }
+.rules-choice { display: flex; align-items: flex-start; gap: 9px; font-size: 13px; }
+.rules-choice input { flex-shrink: 0; margin: 2px 0 0; accent-color: var(--accent-strong); }
+.rules-all { margin-top: 16px; }
+.install-list.rules-list { max-height: none; margin: 6px 0 0; }
+.rules-list .rules-warning { color: var(--amber); }
 
 /* Skill list */
 .list-pane { min-width: 0; min-height: 0; position: relative; display: flex; flex-direction: column; border-right: 1px solid var(--border); }

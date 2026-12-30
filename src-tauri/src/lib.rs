@@ -1,6 +1,7 @@
 mod git;
 mod manager;
 mod operations;
+mod rules;
 mod settings;
 mod updates;
 
@@ -282,6 +283,54 @@ async fn execute_operation(
     .map_err(|error| format!("Operation could not finish: {error}"))?
 }
 
+#[tauri::command]
+async fn load_rules(app: tauri::AppHandle) -> Result<Vec<rules::RulesFile>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let _guard = operations::acquire()?;
+        let response = settings::load(&app);
+        if let Some(error) = response.error {
+            return Err(error);
+        }
+        let harnesses = visible_harnesses(response.harnesses);
+        Ok(rules::load(
+            &response.settings,
+            &harnesses,
+            &settings::default_rules_files(),
+        ))
+    })
+    .await
+    .map_err(|error| format!("Rules could not be read: {error}"))?
+}
+
+#[tauri::command]
+async fn save_rules(
+    app: tauri::AppHandle,
+    content: String,
+    targets: Vec<rules::RulesTarget>,
+) -> Result<Vec<rules::RulesResult>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let _guard = operations::acquire()?;
+        let response = settings::load(&app);
+        if let Some(error) = response.error {
+            return Err(error);
+        }
+        let harnesses = visible_harnesses(response.harnesses);
+        operations::while_running(|| {
+            rules::save(
+                &response.settings,
+                &harnesses,
+                &settings::default_rules_files(),
+                &content,
+                targets,
+                operations::recycle_to_system,
+                |from, to| fs::rename(from, to).map_err(|error| error.to_string()),
+            )
+        })
+    })
+    .await
+    .map_err(|error| format!("Rules could not be saved: {error}"))?
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -302,6 +351,8 @@ pub fn run() {
             prepare_operation,
             prepare_updates,
             execute_operation,
+            load_rules,
+            save_rules,
             updates::check_for_update,
             updates::install_update
         ])

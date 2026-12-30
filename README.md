@@ -30,6 +30,7 @@ Managing skills across multiple AI tools usually means manual folder copying, gu
 - ⚡ **Parallel Scanning**: Up to four inventory workers and an in-memory source snapshot reduce repeated work when switching harnesses. Use **Refresh** after changing source files externally.
 - 🎨 **Modern & Accessible UI**: Clean dark and light modes with WCAG AA contrast, instant name and description search, adaptive harness navigation, status filters, batch and single-skill actions, and keyboard controls.
 - 🗺️ **Cross-Harness Overview**: A read-only matrix shows every skill's status across all visible harnesses, with per-harness counts in the sidebar.
+- 📝 **Global Rules**: **Rules** edits the global instructions file of the selected harness. **Copy to…** replaces the rules of selected harnesses, or all of them at once. Previous versions go to the system trash.
 - 📂 **Folder Selection**: Native folder pickers or **Enter path…** with validated absolute paths. Custom harness folder paths can also be typed directly.
 - 🐧 **Linux File Permissions**: Ordinary file permission bits participate in comparison; copying preserves executable scripts. Directory permissions follow creation/umask; ownership, ACLs, and extended attributes are not managed.
 
@@ -58,6 +59,22 @@ AI Skill Manager automatically resolves standard skill installation paths for po
 Cursor was renamed Grok Build on November 30, 2026, but the desktop app still uses the `.cursor` folder; the CLI uses `.grok`. Both can also discover skills in other tools' folders, such as `~/.agents/skills`; each tab manages only its configured destination. See the [Grok Build skill directories](https://docs.grok.com/build/agents-window/skills). If you previously added Cursor as a custom harness, you can remove that registration without affecting its skills.
 
 Built-in harnesses appear when their configuration folder or a saved destination exists. To manage another tool, select **Add harness**, enter a name, choose its existing skills folder, then click **Add harness**. The registration is saved locally and remains visible if that folder later becomes unavailable. Select a custom harness and use **More → Choose destination…** to repair its path or **Manage harness** to rename or remove it. Removing a registration only clears its saved name and path; it never deletes the skills folder or its contents.
+
+---
+
+### Global rules
+
+| Agent / Harness | Default rules file |
+| :--- | :--- |
+| **OpenAI Codex** | `$CODEX_HOME/AGENTS.md` *(or `~/.codex/AGENTS.md`)* |
+| **Anthropic Claude Code** | `$CLAUDE_CONFIG_DIR/CLAUDE.md` *(or `~/.claude/CLAUDE.md`)* |
+| **Google Antigravity IDE** | `~/.gemini/GEMINI.md` |
+| **OpenCode** | `~/.config/opencode/AGENTS.md` *(respects `XDG_CONFIG_HOME`)* |
+| **Grok Build** desktop and CLI | `$GROK_HOME/AGENTS.md` *(or `~/.grok/AGENTS.md`)* |
+
+Use **Rules file…** to choose another folder and file name. Custom harnesses need this before their rules can be edited. Copying replaces the whole file; it never merges text. If a file changed outside the app since it was read, saving is refused. A linked file keeps its link, and the file it points to is replaced. Unsaved text is discarded when the app closes.
+
+That the Grok Build desktop app reads the CLI's file is inferred from its local installation, not documented by its vendor.
 
 ---
 

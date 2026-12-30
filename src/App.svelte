@@ -13,6 +13,9 @@
   import ManageHarnessDialog from './components/ManageHarnessDialog.svelte'
   import OperationDialog from './components/OperationDialog.svelte'
   import OverviewMatrix from './components/OverviewMatrix.svelte'
+  import RulesView from './components/RulesView.svelte'
+  import RulesFileDialog from './components/RulesFileDialog.svelte'
+  import RulesCopyDialog from './components/RulesCopyDialog.svelte'
   import UpdateDialog from './components/UpdateDialog.svelte'
   import {
     loadSettings,
@@ -25,6 +28,8 @@
     prepareOperation,
     prepareUpdates,
     executeOperation,
+    loadRules,
+    saveRules,
     checkForUpdate,
     installUpdate,
     type OperationAction,
@@ -33,6 +38,9 @@
     type OverviewResponse,
     type OperationEvent,
     type PrepareResponse,
+    type RulesFile,
+    type RulesResult,
+    type RulesTarget,
     type ScanResponse,
     type ScanProgress,
     type Settings,
@@ -48,7 +56,7 @@
   let updateInstalling = false
   let updateProgress: UpdateProgress | null = null
   let updateError = ''
-  let settings: Settings = { source: null, destinations: {}, custom_harnesses: {}, theme: 'dark', check_updates: true }
+  let settings: Settings = { source: null, destinations: {}, custom_harnesses: {}, rules_files: {}, theme: 'dark', check_updates: true }
   let settingsFile = ''
   let sourceVersioned = false
   let busyLabel = ''
@@ -75,6 +83,17 @@
   let overviewOutdated = false
   let overviewRunning = false
   let showOverview = false
+  let showRules = false
+  let rules: RulesFile[] = []
+  // A draft remembers the revision it started from, so an outside change is never overwritten.
+  let drafts: Record<Harness, { text: string; revision: string }> = {}
+  let rulesError = ''
+  let rulesSelected: string[] = []
+  let rulesResults: RulesResult[] | null = null
+  let rulesFolder = ''
+  let rulesName = ''
+  let rulesFileDialog: HTMLDialogElement
+  let rulesCopyDialog: HTMLDialogElement
   let copyStatus = ''
   let copySequence = 0
   const stageLabels = { discover_source: 'Discovering source skills', source: 'Reading source skills', discover_destination: 'Discovering destination skills', destination: 'Reading destination skills', compare: 'Comparing skills' }
@@ -182,6 +201,12 @@
   $: updateSelectedCount = actionCounts.update
   $: uninstallSelectedCount = actionCounts.uninstall
 
+  $: rulesFile = rules.find((file) => file.harness === activeHarness)
+  $: rulesDraft = activeHarness ? drafts[activeHarness] : undefined
+  $: rulesText = rulesDraft?.text ?? rulesFile?.content ?? ''
+  $: rulesDirty = !!rulesFile?.resolvedPath && !!rulesDraft && rulesText !== rulesFile.content
+  $: rulesOutdated = rulesDirty && rulesDraft?.revision !== rulesFile?.revision
+
   function countActions(names: string[], rows: Map<string, SkillRow>) {
     const counts = { install: 0, update: 0, uninstall: 0 }
     for (const name of names) {
@@ -223,7 +248,140 @@
   async function toggleOverview() {
     if (controlsDisabled) return
     showOverview = !showOverview
+    showRules = false
     if (showOverview && !overview) await runOverview()
+  }
+
+  async function readRules() {
+    busyLabel = 'Reading rules'
+    rulesError = ''
+    try {
+      rules = await loadRules()
+    } catch (error) {
+      rules = []
+      rulesError = String(error)
+    } finally {
+      busyLabel = ''
+    }
+  }
+
+  async function toggleRules() {
+    if (controlsDisabled) return
+    showRules = !showRules
+    showOverview = false
+    if (showRules) await readRules()
+  }
+
+  function editRules(text: string) {
+    if (!activeHarness || !rulesFile) return
+    if (text === rulesFile.content) delete drafts[activeHarness]
+    else drafts[activeHarness] = { text, revision: drafts[activeHarness]?.revision ?? rulesFile.revision }
+    drafts = drafts
+  }
+
+  async function reloadRules() {
+    if (!activeHarness || controlsDisabled) return
+    delete drafts[activeHarness]
+    drafts = drafts
+    await readRules()
+  }
+
+  async function writeRules(files: RulesFile[]) {
+    const targets: RulesTarget[] = files.map((file) => ({
+      harness: file.harness,
+      resolvedPath: file.resolvedPath!,
+      revision: file.harness === activeHarness && rulesDraft ? rulesDraft.revision : file.revision,
+    }))
+    busyLabel = 'Saving rules'
+    try {
+      const results = await saveRules(rulesText, targets)
+      for (const result of results) {
+        if (result.outcome !== 'failed' && result.harnesses.includes(activeHarness!)) delete drafts[activeHarness!]
+      }
+      drafts = drafts
+      await readRules()
+      return results
+    } finally {
+      busyLabel = ''
+    }
+  }
+
+  async function saveActiveRules() {
+    if (!rulesFile || !rulesDirty || controlsDisabled) return
+    rulesError = ''
+    try {
+      const [result] = await writeRules([rulesFile])
+      // Reading the rules again clears the error, so report this one last.
+      if (result.message) rulesError = result.message
+      else copyStatus = `Rules of ${labelFor(activeHarness!)} saved.`
+    } catch (error) {
+      rulesError = String(error)
+    }
+  }
+
+  async function openRulesCopy() {
+    if (controlsDisabled) return
+    await readRules()
+    if (rulesError || !rulesFile?.resolvedPath) return
+    dialogError = ''
+    rulesSelected = []
+    rulesResults = null
+    rulesCopyDialog.showModal()
+  }
+
+  async function runRulesCopy() {
+    if (controlsDisabled) return
+    dialogError = ''
+    try {
+      rulesResults = await writeRules(rules.filter((file) => file.resolvedPath && rulesSelected.includes(file.resolvedPath)))
+    } catch (error) {
+      dialogError = String(error)
+    }
+  }
+
+  function openRulesFile() {
+    if (controlsDisabled || !rulesFile) return
+    const path = rulesFile.path ?? ''
+    const end = isWindowsPath(path) ? Math.max(path.lastIndexOf('\\'), path.lastIndexOf('/')) : path.lastIndexOf('/')
+    rulesFolder = path.slice(0, end + 1)
+    rulesName = path.slice(end + 1) || 'AGENTS.md'
+    dialogError = ''
+    rulesFileDialog.showModal()
+  }
+
+  const isWindowsPath = (path: string) => /^([A-Za-z]:|\\\\)/.test(path)
+
+  async function chooseRulesFolder() {
+    if (controlsDisabled) return
+    choosing = true
+    try {
+      const selected = await open({ directory: true, multiple: false, title: 'Choose rules folder' })
+      if (typeof selected === 'string') rulesFolder = selected
+    } catch (error) { dialogError = String(error) }
+    finally { choosing = false }
+  }
+
+  async function saveRulesFile(useDefault: boolean) {
+    if (!activeHarness || controlsDisabled) return
+    const folder = rulesFolder.trim()
+    const separator = isWindowsPath(folder) ? '\\' : '/'
+    const path = `${folder}${/[\\/]$/.test(folder) ? '' : separator}${rulesName.trim()}`
+    const rules_files = { ...settings.rules_files }
+    if (useDefault || path === rulesFile?.defaultPath) delete rules_files[activeHarness]
+    else rules_files[activeHarness] = path
+    saving = true
+    dialogError = ''
+    try {
+      const next = { ...settings, rules_files }
+      await saveSettings(next)
+      settings = next
+      rulesFileDialog.close()
+      await readRules()
+    } catch (error) {
+      dialogError = String(error)
+    } finally {
+      saving = false
+    }
   }
 
   async function openFromOverview(harness: Harness, folder: string) {
@@ -548,7 +706,10 @@
     const custom_harnesses = { ...settings.custom_harnesses }
     delete destinations[removed]
     delete custom_harnesses[removed]
-    await saveRegistry({ ...settings, destinations, custom_harnesses }, null, manageDialog, removed)
+    const rules_files = { ...settings.rules_files }
+    delete rules_files[removed]
+    delete drafts[removed]
+    await saveRegistry({ ...settings, destinations, custom_harnesses, rules_files }, null, manageDialog, removed)
   }
 
   async function saveRegistry(next: Settings, preferred: Harness | null, dialog: HTMLDialogElement, removed: Harness | null = null) {
@@ -574,6 +735,7 @@
       search = ''
       statusFilter = 'all'
       await refresh()
+      if (showRules) await readRules()
     } finally { saving = false }
   }
 
@@ -758,11 +920,13 @@
       {:else}
       {#if wideNavigation}<HarnessNavigation {harnesses} {activeHarness} {overview} outdated={overviewOutdated} wide={true} disabled={controlsDisabled} bind:element={harnessNavigation} onSwitch={switchHarness} onAdd={openAddDialog} />{/if}
       <div class="workspace-content">
-      <DestinationBar path={destinationPath} descriptor={activeDescriptor} warnings={scan?.warnings ?? []} disabled={controlsDisabled} onCopy={() => copyPath(destinationPath, 'Destination path')} onChoose={chooseDestination} onEnterPath={() => enterPath('destination')} onManage={openManageDialog} onOpen={openDestination} overviewShown={showOverview} onOverview={toggleOverview}>
+      <DestinationBar path={destinationPath} descriptor={activeDescriptor} warnings={scan?.warnings ?? []} disabled={controlsDisabled} onCopy={() => copyPath(destinationPath, 'Destination path')} onChoose={chooseDestination} onEnterPath={() => enterPath('destination')} onManage={openManageDialog} onOpen={openDestination} overviewShown={showOverview} onOverview={toggleOverview} rulesShown={showRules} onRules={toggleRules}>
         {#if !wideNavigation}<HarnessNavigation {harnesses} {activeHarness} {overview} outdated={overviewOutdated} wide={false} disabled={controlsDisabled} bind:element={harnessNavigation} onSwitch={switchHarness} onAdd={openAddDialog} />{/if}
       </DestinationBar>
       {#if showOverview}
         <OverviewMatrix {overview} {harnesses} {statuses} bind:searchInput={overviewSearchInput} outdated={overviewOutdated} running={overviewRunning} disabled={controlsDisabled} onRefresh={runOverview} onOpen={openFromOverview} />
+      {:else if showRules}
+        {#key activeHarness}<RulesView file={rulesFile} label={labelFor(activeHarness)} text={rulesText} dirty={rulesDirty} outdated={rulesOutdated} error={rulesError} disabled={controlsDisabled} onInput={editRules} onSave={saveActiveRules} onCopyTo={openRulesCopy} onReload={reloadRules} onChooseFile={openRulesFile} />{/key}
       {:else}
       <div id="comparison-panel" class="comparison-panel" aria-label="Skills comparison">
         <SkillList {filteredSkills} {statuses} {statusCounts} bind:search bind:statusFilter bind:focusedFolder bind:searchInput {selectedNames} {selectedCount} {hiddenSelectedCount} {allFilteredSelected} {installSelectedCount} {updateSelectedCount} {uninstallSelectedCount} {stale} {loading} {controlsDisabled} hasScan={!!scan} needsSource={!settings.source && !(scan?.skills.length)} harnessLabel={labelFor(activeHarness)} onPrepare={prepareAction} onRefresh={() => refresh(false, true)} onChangeSelection={changeSelection} onToggle={toggleSelection} />
@@ -779,5 +943,7 @@
   <AddHarnessDialog bind:dialog={addDialog} bind:name={addName} bind:destination={addDestination} bind:error={dialogError} busy={saving || choosing} disabled={controlsDisabled} onChooseFolder={chooseCustomFolder} onAdd={addHarness} />
   <ManageHarnessDialog bind:dialog={manageDialog} label={activeDescriptor?.label} bind:name={renameValue} bind:confirmRemoving bind:error={dialogError} {saving} disabled={controlsDisabled} onRename={renameHarness} onRemove={removeHarness} />
   <OperationDialog bind:dialog={installDialog} bind:plans={preparedPlans} problems={preparedProblems} {labelFor} {activeHarness} bind:acknowledgeLinks events={operationEvents} latestProgress={latestOperationProgress} started={operationStarted} running={operationRunning} error={operationError} onRun={runOperation} onClose={closeInstallDialog} />
+  <RulesFileDialog bind:dialog={rulesFileDialog} label={activeHarness ? labelFor(activeHarness) : ''} bind:folder={rulesFolder} bind:name={rulesName} defaultPath={rulesFile?.defaultPath ?? null} bind:error={dialogError} busy={saving || choosing} disabled={controlsDisabled} onChooseFolder={chooseRulesFolder} onUseDefault={() => saveRulesFile(true)} onSave={() => saveRulesFile(false)} />
+  <RulesCopyDialog bind:dialog={rulesCopyDialog} files={rules} label={activeHarness ? labelFor(activeHarness) : ''} {labelFor} text={rulesText} dirty={rulesDirty} bind:selected={rulesSelected} results={rulesResults} error={dialogError} running={!!busyLabel} disabled={controlsDisabled} onRun={runRulesCopy} />
   <UpdateDialog bind:dialog={updateDialog} {update} checking={updateChecking} installing={updateInstalling} progress={updateProgress} error={updateError} automatic={settings.check_updates} disabled={controlsDisabled} onInstall={runUpdate} onAutomatic={setAutomaticUpdates} />
 </div>

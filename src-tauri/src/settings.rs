@@ -46,6 +46,8 @@ pub struct Settings {
     pub source: Option<PathBuf>,
     pub destinations: BTreeMap<Harness, PathBuf>,
     pub custom_harnesses: BTreeMap<Harness, String>,
+    /// Only paths the user informed; built-ins otherwise use their default file.
+    pub rules_files: BTreeMap<Harness, PathBuf>,
     pub theme: Theme,
     pub check_updates: bool,
 }
@@ -56,6 +58,7 @@ impl Default for Settings {
             source: None,
             destinations: BTreeMap::new(),
             custom_harnesses: BTreeMap::new(),
+            rules_files: BTreeMap::new(),
             theme: Theme::Dark,
             check_updates: true,
         }
@@ -137,6 +140,27 @@ fn configuration_root<'a>(harness: &str, roots: &'a ConfigurationRoots) -> Optio
 
 fn default_destination(harness: &str, roots: &ConfigurationRoots) -> Option<PathBuf> {
     configuration_root(harness, roots).map(|path| path.join("skills"))
+}
+
+pub fn default_rules_files() -> BTreeMap<Harness, PathBuf> {
+    default_rules_files_with_roots(&configuration_roots())
+}
+
+fn default_rules_files_with_roots(roots: &ConfigurationRoots) -> BTreeMap<Harness, PathBuf> {
+    BUILT_INS
+        .into_iter()
+        .filter_map(|id| {
+            let path = match id {
+                "claude" => configuration_root(id, roots)?.join("CLAUDE.md"),
+                // Skills live in ~/.gemini/config, but the IDE reads its global rules one level up.
+                "antigravity" => configuration_root(id, roots)?.parent()?.join("GEMINI.md"),
+                // The Grok Build desktop app runs its agents from the CLI's folder.
+                "cursor" => roots.grok.as_deref()?.join("AGENTS.md"),
+                _ => configuration_root(id, roots)?.join("AGENTS.md"),
+            };
+            Some((id.to_string(), path))
+        })
+        .collect()
 }
 
 fn harness_descriptors(settings: &Settings, roots: &ConfigurationRoots) -> Vec<HarnessDescriptor> {
@@ -294,6 +318,7 @@ pub(crate) fn save_file(file: &Path, settings: Settings) -> Result<bool, String>
         validate_source(&settings)?;
     }
     validate_destinations(&settings, previous.as_ref())?;
+    validate_rules_files(&settings, previous.as_ref())?;
 
     let mut effective_previous = previous.clone().unwrap_or_else(defaults);
     let mut effective_next = settings.clone();
@@ -340,7 +365,11 @@ pub(crate) fn save_file(file: &Path, settings: Settings) -> Result<bool, String>
 
 fn validate_registry(settings: &Settings) -> Result<(), String> {
     let built_ins: BTreeSet<&str> = BUILT_INS.into_iter().collect();
-    for id in settings.destinations.keys() {
+    for id in settings
+        .destinations
+        .keys()
+        .chain(settings.rules_files.keys())
+    {
         if !built_ins.contains(id.as_str()) && !settings.custom_harnesses.contains_key(id) {
             return Err(format!("Unknown harness identity '{id}'"));
         }
@@ -392,6 +421,30 @@ fn validate_destinations(settings: &Settings, previous: Option<&Settings>) -> Re
                     ));
                 }
             }
+        }
+    }
+    Ok(())
+}
+
+fn validate_rules_files(settings: &Settings, previous: Option<&Settings>) -> Result<(), String> {
+    for (id, file) in &settings.rules_files {
+        if previous.and_then(|old| old.rules_files.get(id)) == Some(file) {
+            continue;
+        }
+        if !file.is_absolute() {
+            return Err("Rules file must use an absolute path.".into());
+        }
+        if !file.parent().is_some_and(Path::is_dir) {
+            return Err(format!(
+                "The folder of the rules file does not exist: {}",
+                file.display()
+            ));
+        }
+        if file.is_dir() {
+            return Err(format!(
+                "Rules file is a folder, not a file: {}",
+                file.display()
+            ));
         }
     }
     Ok(())
@@ -459,12 +512,14 @@ mod tests {
         })
         .unwrap();
         old.as_object_mut().unwrap().remove("custom_harnesses");
+        old.as_object_mut().unwrap().remove("rules_files");
         old.as_object_mut().unwrap().remove("check_updates");
         let original = serde_json::to_vec(&old).unwrap();
         fs::write(&file, &original).unwrap();
         let (settings, error) = load_file(&file);
         assert!(error.is_none());
         assert_eq!(settings.custom_harnesses.len(), 0);
+        assert!(settings.rules_files.is_empty());
         assert_eq!(settings.destinations.len(), 6);
         assert_eq!(settings.destinations["codex"], override_path);
         assert_eq!(settings.source, Some(source));
@@ -495,6 +550,63 @@ mod tests {
             .values()
             .all(|destination| !destination.exists()));
         assert!(home.path().read_dir().unwrap().next().is_none());
+    }
+
+    #[test]
+    fn default_rules_files_follow_configuration_roots() {
+        let home = PathBuf::from("home");
+        let roots = resolve_configuration_roots(Some(home.clone()), None, None, None, None);
+        let files = default_rules_files_with_roots(&roots);
+        assert_eq!(files.len(), 6);
+        assert_eq!(files["codex"], home.join(".codex/AGENTS.md"));
+        assert_eq!(files["claude"], home.join(".claude/CLAUDE.md"));
+        assert_eq!(files["antigravity"], home.join(".gemini/GEMINI.md"));
+        assert_eq!(files["open_code"], home.join(".config/opencode/AGENTS.md"));
+        assert_eq!(files["grok"], home.join(".grok/AGENTS.md"));
+        assert_eq!(files["cursor"], files["grok"]);
+
+        let roots = resolve_configuration_roots(
+            Some(home),
+            Some("codex".into()),
+            Some("claude".into()),
+            Some("xdg".into()),
+            Some("grok".into()),
+        );
+        let files = default_rules_files_with_roots(&roots);
+        assert_eq!(files["codex"], PathBuf::from("codex/AGENTS.md"));
+        assert_eq!(files["claude"], PathBuf::from("claude/CLAUDE.md"));
+        assert_eq!(files["open_code"], PathBuf::from("xdg/opencode/AGENTS.md"));
+        assert_eq!(files["grok"], PathBuf::from("grok/AGENTS.md"));
+        assert_eq!(files["cursor"], files["grok"]);
+    }
+
+    #[test]
+    fn informed_rules_files_are_validated_when_changed_and_are_not_operational() {
+        let root = tempfile::tempdir().unwrap();
+        let file = root.path().join("settings.json");
+        let folder = root.path().join("rules");
+        fs::create_dir(&folder).unwrap();
+        let mut settings = defaults();
+        save_file(&file, settings.clone()).unwrap();
+        for (id, path) in [
+            ("codex", PathBuf::from("AGENTS.md")),
+            ("codex", root.path().join("missing/AGENTS.md")),
+            ("codex", folder.clone()),
+            ("rogue", folder.join("AGENTS.md")),
+        ] {
+            let mut invalid = settings.clone();
+            invalid.rules_files.insert(id.into(), path);
+            assert!(save_file(&file, invalid).is_err());
+        }
+        settings
+            .rules_files
+            .insert("codex".into(), folder.join("AGENTS.md"));
+        assert!(!save_file(&file, settings.clone()).unwrap());
+        assert!(!folder.join("AGENTS.md").exists());
+        fs::remove_dir(&folder).unwrap();
+        settings.theme = Theme::Light;
+        save_file(&file, settings.clone()).unwrap();
+        assert_eq!(load_file(&file).0.rules_files, settings.rules_files);
     }
 
     #[test]
