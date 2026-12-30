@@ -78,7 +78,7 @@ Version 0.6.0 added "Git pull" and "Update installed…". On December 26, 2026 t
 
 Version 0.6.1 adds the split-screen layout fix and the Omarchy installer. On December 29, 2026 the user approved the layout in the native app on Omarchy and updated their copy there from 0.6.0 to 0.6.1 from inside the app. The published installer command worked in a disposable home folder with `sudo` and `pacman` faked.
 
-Global rules editing and copying are implemented and unreleased. Automated Rust tests and a mocked browser passed on Windows; the native app is untested. State and test steps are in the [plan](plans/2026-12-30-global-rules-plan.md).
+Global rules editing and copying are implemented and unreleased. CI passed on Windows and Ubuntu 22.04, and the native Windows app passed a scripted run with a disposable home folder, including links and the real Recycle Bin. The user has not tested it, and the native Linux app is untested. State and test steps are in the [plan](plans/2026-12-30-global-rules-plan.md).
 
 ## Next
 

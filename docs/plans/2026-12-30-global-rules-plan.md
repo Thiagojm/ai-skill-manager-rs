@@ -6,7 +6,9 @@ Implements the [approved design](../specs/2026-12-30-global-rules-design.md).
 
 - Design: approved by the user on December 30, 2026.
 - Plan: implementation of the single phase authorized by the user on December 30, 2026.
-- Completed: all steps. Formatting, Clippy, Rust tests, type check, build, and the mocked browser passed on Windows. Linux-only tests run in CI after the push.
+- Completed: all steps. Formatting, Clippy, Rust tests, type check, build, and the mocked browser passed on Windows. CI passed on Windows and Ubuntu 22.04, including the Linux-only tests.
+- Native Windows app: a debug build with a separate identifier and a disposable home folder, driven by a script, passed saving, CRLF, refused outside changes, reload, a custom harness file, copying to all with one refusal, a linked file and folder, and settings after a restart. Previous versions reached the real Recycle Bin with the right text. The folder picker was not used.
+- Grok Build CLI: `grok inspect` lists `AGENTS.md` from its home folder as global instructions. Grok Build desktop is still unproven.
 - Deviations: the two dialogs are separate components, like the existing ones, and the Rules button stays visible at every width because it fits.
 - Blockers: none. User validation is pending; release is not authorized.
 - Next action: collect the user's test results.
