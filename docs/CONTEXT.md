@@ -72,23 +72,21 @@ Updates and releases ([updates design](specs/2026-12-21-app-updates-design.md)):
 
 ## Where we are
 
-Version 0.7.0 is [published](https://github.com/Thiagojm/ai-skill-manager-rs/releases/tag/v0.7.0); updating an installed copy to it is untested. On December 26, 2026 the user updated their installed Windows copy to 0.6.0 from inside the app; the 0.4.0 to 0.5.0 update also worked. The user also validated the compact layout and the folder picker on Windows, and the layout and the home-folder self-update on their Omarchy (Arch-based) machine, where they run a local copy from `~/.local/bin`; it is not a supported platform.
+Version 0.7.0 is [published](https://github.com/Thiagojm/ai-skill-manager-rs/releases/tag/v0.7.0) and adds global rules. No work is in progress.
 
-Version 0.6.0 added "Git pull" and "Update installed…". On December 26, 2026 the user reported that both work in the native Windows app, in a development build.
-
-Version 0.6.1 adds the split-screen layout fix and the Omarchy installer. On December 29, 2026 the user approved the layout in the native app on Omarchy and updated their copy there from 0.6.0 to 0.6.1 from inside the app. The published installer command worked in a disposable home folder with `sudo` and `pacman` faked.
-
-Version 0.7.0 adds global rules editing and copying. CI passed on Windows and Ubuntu 22.04, and the native Windows app passed a scripted run with a disposable home folder, including links and the real Recycle Bin. On December 30, 2026 the user reported that everything worked in the native Windows app with their own files. The native Linux app is untested. State and test steps are in the [plan](plans/2026-12-30-global-rules-plan.md).
+- Windows: the user validated global rules, "Git pull", "Update installed…", the compact layout, the folder picker, and self-update up to 0.6.0.
+- Omarchy (Arch-based, not a supported platform): the user runs a copy in `~/.local/bin` and validated the layout and self-update up to 0.6.1.
+- Global rules are untested in the native Linux app. Test steps are in the [plan](plans/2026-12-30-global-rules-plan.md).
 
 ## Next
 
-1. The user tests global rules on Omarchy: saving, linked files, trash, and a tiled window.
-2. The user tests the Omarchy installer with real `sudo` and `pacman`, and checks the new top bar on Windows.
-3. When the user has access to Ubuntu 22.04 again (deferred on December 25, 2026), they test a real update from an older installed version to the latest release, including the password dialog, and the portal folder picker, which replaced GTK.
-4. The user tests the portal folder picker on Omarchy.
+1. The user updates the installed Windows and Omarchy copies to 0.7.0 from inside the app.
+2. The user tests global rules on Omarchy: saving, linked files, trash, a tiled window, and the portal folder picker.
+3. The user tests the Omarchy installer with real `sudo` and `pacman`, and checks the new top bar on Windows.
+4. When the user has access to Ubuntu 22.04 again (deferred on December 25, 2026), they test global rules, a real update from an older installed version to the latest release, including the password dialog, and the portal folder picker, which replaced GTK.
 
 Pending user tests:
-- "Git pull" on a library that needs credentials, and both new features on Linux.
+- "Git pull" on a library that needs credentials, and "Git pull" and "Update installed…" on Linux.
 - Grok Build harnesses and the hiding of folders without `SKILL.md`, in the desktop app.
 - Windows symbolic links, volumes without a Recycle Bin, and manual restore from Explorer.
 - Ubuntu 24.04, when an environment is available.
