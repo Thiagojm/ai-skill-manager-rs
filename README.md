@@ -70,11 +70,11 @@ Built-in harnesses appear when their configuration folder or a saved destination
 | **Anthropic Claude Code** | `$CLAUDE_CONFIG_DIR/CLAUDE.md` *(or `~/.claude/CLAUDE.md`)* |
 | **Google Antigravity IDE** | `~/.gemini/GEMINI.md` |
 | **OpenCode** | `~/.config/opencode/AGENTS.md` *(respects `XDG_CONFIG_HOME`)* |
-| **Grok Build** desktop and CLI | `$GROK_HOME/AGENTS.md` *(or `~/.grok/AGENTS.md`)* |
+| **Grok Build CLI** | `$GROK_HOME/AGENTS.md` *(or `~/.grok/AGENTS.md`)* |
 
 Use **Rules file…** to choose another folder and file name. Custom harnesses need this before their rules can be edited. Copying replaces the whole file; it never merges text. If a file changed outside the app since it was read, saving is refused. A linked file keeps its link, and the file it points to is replaced. Unsaved text is discarded when the app closes.
 
-That the Grok Build desktop app reads the CLI's file is inferred from its local installation, not documented by its vendor.
+**Grok Build** desktop has no default file: it does not read the CLI's rules. Set its global rules inside that app, in **Customize → Rules**.
 
 ---
 

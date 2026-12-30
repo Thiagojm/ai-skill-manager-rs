@@ -38,7 +38,7 @@ Global rules ([design](specs/2026-12-30-global-rules-design.md)):
 - Copying replaces the whole file, at the user's request; never merge or append. The previous version goes to the system trash first.
 - The webview sends the path and revision the user saw, only for comparison; Rust takes the path from settings. An outside change always refuses the save, so a draft keeps the revision it started from.
 - Never create configuration folders for a rules file. Follow a link and replace its target, because dotfile managers link these files.
-- `cursor` (Grok Build desktop) defaults to the CLI's `~/.grok/AGENTS.md`. This is inferred from the local installation, not documented; if the user's test disproves it, remove that default.
+- `cursor` (Grok Build desktop) has no default rules file. It ignored the CLI's `~/.grok/AGENTS.md` in a real test (version 3.32.24); its global rules live in the app, in **Customize → Rules**.
 
 Harnesses and discovery:
 - Rust owns filesystem access through narrow commands; the webview gets no general filesystem, shell, or updater permission.
@@ -82,7 +82,7 @@ Global rules editing and copying are implemented and unreleased. CI passed on Wi
 
 ## Next
 
-1. The user tests global rules on Windows and Omarchy, including whether Grok Build desktop reads `~/.grok/AGENTS.md`.
+1. The user tests global rules on Windows and Omarchy.
 2. The user tests the Omarchy installer with real `sudo` and `pacman`, and checks the new top bar on Windows.
 3. When the user has access to Ubuntu 22.04 again (deferred on December 25, 2026), they test a real update from an older installed version to the latest release, including the password dialog, and the portal folder picker, which replaced GTK.
 4. The user tests the portal folder picker on Omarchy.

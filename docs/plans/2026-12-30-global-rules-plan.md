@@ -8,7 +8,7 @@ Implements the [approved design](../specs/2026-12-30-global-rules-design.md).
 - Plan: implementation of the single phase authorized by the user on December 30, 2026.
 - Completed: all steps. Formatting, Clippy, Rust tests, type check, build, and the mocked browser passed on Windows. CI passed on Windows and Ubuntu 22.04, including the Linux-only tests.
 - Native Windows app: a debug build with a separate identifier and a disposable home folder, driven by a script, passed saving, CRLF, refused outside changes, reload, a custom harness file, copying to all with one refusal, a linked file and folder, and settings after a restart. Previous versions reached the real Recycle Bin with the right text. The folder picker was not used.
-- Grok Build CLI: `grok inspect` lists `AGENTS.md` from its home folder as global instructions. Grok Build desktop is still unproven.
+- Grok Build CLI: `grok inspect` lists `AGENTS.md` from its home folder as global instructions. Grok Build desktop 3.32.24 ignored that file in both of its windows, in real chats, while following a project `AGENTS.md`; the `cursor` default was removed, as the design allowed.
 - Deviations: the two dialogs are separate components, like the existing ones, and the Rules button stays visible at every width because it fits.
 - Blockers: none. User validation is pending; release is not authorized.
 - Next action: collect the user's test results.
@@ -26,7 +26,7 @@ Prerequisites: the toolchain in `AGENTS.md`. No new dependency, plugin permissio
 ### 1. Settings (`src-tauri/src/settings.rs`, `src/api.ts`)
 
 - Add `rules_files: BTreeMap<Harness, PathBuf>` to `Settings`, with an empty default.
-- Add `default_rules_file(harness, roots)` following the design's table. `antigravity` uses `~/.gemini`, the parent of its configuration root, and `cursor` uses the `grok` root.
+- Add `default_rules_file(harness, roots)` following the design's table. `antigravity` uses `~/.gemini`, the parent of its configuration root, and `cursor` has none.
 - Add `rules_file(settings, harness)`: the informed path, else the default.
 - Reject unknown keys in `validate_registry`. In `save_file`, check that new or changed paths are absolute, have an existing parent folder, and are not a directory. Leave `rules_files` out of `operational_change`.
 - Tests: defaults with and without overrides, old settings loading, unknown key, each path rejection, an unchanged path whose folder disappeared, and no operational change.
@@ -77,7 +77,7 @@ Back up any rules file you care about first.
 3. Use **Copy to…** with **Select all**, and check every listed file.
 4. Edit one file in another program, then save in the app. The save must be refused.
 5. In a custom harness, use **Rules file…** to inform a folder, and save.
-6. Put a distinctive instruction in the Grok Build CLI rules and start a new conversation in Grok Build desktop, to learn whether it reads the same file.
+6. Done on December 30, 2026: Grok Build desktop does not read the Grok Build CLI rules.
 7. Repeat steps 1 to 3 on Omarchy, including a linked file and a tiled window. Repeat on Ubuntu 22.04 when available.
 
 The phase is complete when the automated checks pass and the user accepts the Windows and Omarchy results. Ubuntu native testing may stay pending.
@@ -86,7 +86,6 @@ The phase is complete when the automated checks pass and the user accepts the Wi
 
 - Real rules files are at stake: automated tests never resolve real configuration roots, and every replacement is recycled first.
 - Between the last check and the rename another program could create the file. The window is tiny and matches how skill updates work today.
-- If step 6 shows that Grok Build desktop does not read the file, remove the `cursor` default, as the design already allows.
 
 ## Decision authority
 

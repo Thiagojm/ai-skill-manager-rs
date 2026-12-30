@@ -154,8 +154,8 @@ fn default_rules_files_with_roots(roots: &ConfigurationRoots) -> BTreeMap<Harnes
                 "claude" => configuration_root(id, roots)?.join("CLAUDE.md"),
                 // Skills live in ~/.gemini/config, but the IDE reads its global rules one level up.
                 "antigravity" => configuration_root(id, roots)?.parent()?.join("GEMINI.md"),
-                // The Grok Build desktop app runs its agents from the CLI's folder.
-                "cursor" => roots.grok.as_deref()?.join("AGENTS.md"),
+                // The Grok Build desktop app keeps its global rules in its own settings, not in a file.
+                "cursor" => return None,
                 _ => configuration_root(id, roots)?.join("AGENTS.md"),
             };
             Some((id.to_string(), path))
@@ -557,13 +557,13 @@ mod tests {
         let home = PathBuf::from("home");
         let roots = resolve_configuration_roots(Some(home.clone()), None, None, None, None);
         let files = default_rules_files_with_roots(&roots);
-        assert_eq!(files.len(), 6);
+        assert_eq!(files.len(), 5);
+        assert!(!files.contains_key("cursor"));
         assert_eq!(files["codex"], home.join(".codex/AGENTS.md"));
         assert_eq!(files["claude"], home.join(".claude/CLAUDE.md"));
         assert_eq!(files["antigravity"], home.join(".gemini/GEMINI.md"));
         assert_eq!(files["open_code"], home.join(".config/opencode/AGENTS.md"));
         assert_eq!(files["grok"], home.join(".grok/AGENTS.md"));
-        assert_eq!(files["cursor"], files["grok"]);
 
         let roots = resolve_configuration_roots(
             Some(home),
@@ -577,7 +577,6 @@ mod tests {
         assert_eq!(files["claude"], PathBuf::from("claude/CLAUDE.md"));
         assert_eq!(files["open_code"], PathBuf::from("xdg/opencode/AGENTS.md"));
         assert_eq!(files["grok"], PathBuf::from("grok/AGENTS.md"));
-        assert_eq!(files["cursor"], files["grok"]);
     }
 
     #[test]

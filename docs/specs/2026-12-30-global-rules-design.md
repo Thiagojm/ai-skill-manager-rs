@@ -28,10 +28,10 @@ Non-goals: merging or appending text, automatic synchronization, a library of ru
 | `open_code` | `<OpenCode root>/AGENTS.md` | Official documentation |
 | `antigravity` | `~/.gemini/GEMINI.md` | Official documentation; its IDE section lists this path |
 | `grok` | `<grok root>/AGENTS.md` | Documentation installed with the CLI |
-| `cursor` (Grok Build desktop) | Same file as `grok` | Inferred, see below |
+| `cursor` (Grok Build desktop) | None | Tested, see below |
 | Custom | None until the user informs it | |
 
-The Grok Build desktop documentation mentions only User Rules set in **Customize → Rules**, with no file. On the user's machine, however, the desktop app runs its agent host from the runtime in `~/.grok`, and that runtime contains the `AGENTS.md` and `.grok/rules` names. This suggests, but does not prove, that both read the same file. The user confirms it in the native test. If it is wrong, `cursor` gets no default and behaves like an unconfigured harness.
+The Grok Build desktop documentation mentions only User Rules set in **Customize → Rules**, with no file. The first version of this design inferred that the desktop app shared the CLI's file. A test on December 30, 2026 with version 3.32.24 disproved it: in the editor window and the Agents Window, new chats followed a project `AGENTS.md` and ignored `~/.grok/AGENTS.md`, which the CLI listed as loaded. As approved for this case, `cursor` has no default and behaves like an unconfigured harness.
 
 ## Behavior
 
@@ -133,4 +133,4 @@ The feature must work on Windows x64, Ubuntu 22.04 x64, and the user's Omarchy m
 5. A custom harness works after the user informs its folder and file name.
 6. The view is usable at 920x620 and at half a screen, by keyboard, in both themes.
 
-Automated Rust tests cover 1 to 5 with disposable folders and an injected recycler. CI runs them on Windows and Ubuntu, including link and permission cases on Linux. A mocked browser covers the view. The user validates native saving, linked files, and recycling on Windows and Omarchy, on Ubuntu 22.04 when they have access to it again, and whether Grok Build desktop reads `~/.grok/AGENTS.md`. Evidence is reported separately, and automated tests never touch real rules files.
+Automated Rust tests cover 1 to 5 with disposable folders and an injected recycler. CI runs them on Windows and Ubuntu, including link and permission cases on Linux. A mocked browser covers the view. The user validates native saving, linked files, and recycling on Windows and Omarchy, on Ubuntu 22.04 when they have access to it again. Evidence is reported separately, and automated tests never touch real rules files.
